@@ -4,6 +4,7 @@ import Register from "./Components/Login/Register";
 import Passreset from "./Components/Login/Passreset";
 import Dashboard from "./Components/Dashboard/Dashboard";
 import { Routes, Route } from "react-router-dom";
+import Inventory from "./Components/Dashboard/Inventory";
 
 function App() {
   return (
@@ -12,7 +13,8 @@ function App() {
         <Route path="/" element={<Login/>}  />
         <Route path="/passreset" element={<Passreset />} />
         <Route path="/register" element={<Register />} />    
-        <Route path="/dashboard" element={<Dashboard/>} />  
+        <Route path="/dashboard" element={<Dashboard/>} /> 
+        <Route path="/inventory" element={<Inventory/>} /> 
       </Routes>
     </>
   );

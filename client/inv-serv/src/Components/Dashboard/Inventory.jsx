@@ -5,7 +5,6 @@ const Inventory = () => {
   return (
     <div>
         <Nav/>
-    Inventory
     </div>
   )
 }
