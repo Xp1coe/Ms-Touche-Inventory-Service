@@ -20,21 +20,19 @@ const Dashboard = () => {
     };
 
     return (
-
         <>
             <Nav />
-            {/* Other content of the dashboard goes here */}
-            <div className='bg-slate-300 h-screen'>
+            <div className='bg-slate-300 min-h-screen'>
                 <br />
                 <h1 className='font-serif font-bold text-center text-2xl'>Sales Activity</h1>
                 <Link>
                     <div className="max-w-2xl mx-auto my-4 bg-white shadow-md rounded-lg overflow-hidden">
                         <div className="px-6 py-4">
-                            <div className='flex gap-10'>
+                            <div className='flex gap-4 md:gap-10'>
                                 <span className='border border-red-600 bg-red-600 p-[2px]'></span>
                                 <PiPackageFill className='flex text-white bg-orange-600 text-6xl p-1 rounded-full items-center' />
                                 <div className='block'>
-                                    <h1 className='text-2xl font-semibold'>0</h1>
+                                    <h1 className='text-xl md:text-2xl font-semibold'>0</h1>
                                     <h1 className='font-bold'>Quantity to be Packed</h1>
                                 </div>
                             </div>
@@ -44,11 +42,11 @@ const Dashboard = () => {
                 <Link>
                     <div className="max-w-2xl mx-auto my-4 bg-white shadow-md rounded-lg overflow-hidden">
                         <div className="px-6 py-4">
-                            <div className='flex gap-10'>
+                            <div className='flex gap-4 md:gap-10'>
                                 <span className='border border-blue-600 bg-blue-600 p-[2px]'></span>
                                 <FaTruckFast className='flex text-white bg-blue-500 text-6xl p-1 rounded-full items-center' />
                                 <div className='block'>
-                                    <h1 className='text-2xl font-semibold'>0</h1>
+                                    <h1 className='text-xl md:text-2xl font-semibold'>0</h1>
                                     <h1 className='font-bold'>Packages To be Shipped</h1>
                                 </div>
                             </div>
@@ -58,11 +56,11 @@ const Dashboard = () => {
                 <Link>
                     <div className="max-w-2xl mx-auto my-4 bg-white shadow-md rounded-lg overflow-hidden">
                         <div className="px-6 py-4">
-                            <div className='flex gap-10'>
+                            <div className='flex gap-4 md:gap-10'>
                                 <span className='border border-yellow-300 bg-yellow-300 p-[2px]'></span>
                                 < PiBoxArrowUpFill className='flex text-white bg-yellow-400 text-6xl p-1 rounded-full items-center' />
                                 <div className='block'>
-                                    <h1 className='text-2xl font-semibold'>0</h1>
+                                    <h1 className='text-xl md:text-2xl font-semibold'>0</h1>
                                     <h1 className='font-bold'>Packages to be Delivered</h1>
                                 </div>
                             </div>
@@ -72,11 +70,11 @@ const Dashboard = () => {
                 <Link>
                     <div className="max-w-2xl mx-auto my-4 bg-white shadow-md rounded-lg overflow-hidden">
                         <div className="px-6 py-4">
-                            <div className='flex gap-10'>
+                            <div className='flex gap-4 md:gap-10'>
                                 <span className='border border-emerald-500 bg-emerald-500 p-[2px]'></span>
                                 <FaFileInvoiceDollar className='flex text-white bg-green-500 text-6xl p-1 rounded-full items-center' />
                                 <div className='block'>
-                                    <h1 className='text-2xl font-semibold'>0</h1>
+                                    <h1 className='text-xl md:text-2xl font-semibold'>0</h1>
                                     <h1 className='font-bold'>Quantity to be Invoiced</h1>
                                 </div>
                             </div>
@@ -91,26 +89,26 @@ const Dashboard = () => {
 
                 <Link>
                     <div className="max-w-2xl mx-auto my-4 bg-white shadow-md rounded-lg overflow-hidden">
-                        <div className="px-6 py-4 flex gap-48">
-                            <div className='flex gap-10'>
+                        <div className="px-6 py-4 flex flex-col md:flex-row gap-4 md:gap-10">
+                            <div className='flex gap-4 md:gap-10'>
                                 <span className='border border-blue-500 bg-blue-500 p-[2px]'></span>
-                                <div className='block'>    
-                                <h1 className='font-bold'>In Hand</h1>
-                                <h1 className='text-2xl font-semibold'>0</h1>
+                                <div className='block'>
+                                    <h1 className='font-bold'>In Hand</h1>
+                                    <h1 className='text-xl md:text-2xl font-semibold'>0</h1>
                                 </div>
                             </div>
-                            <div className='flex gap-10'>
+                            <div className='flex gap-4 md:gap-10'>
                                 <span className='border border-yellow-500 bg-yellow-500 p-[2px]'></span>
-                                <div className='block'>    
-                                <h1 className='font-bold'>To be recieved</h1>
-                                <h1 className='text-2xl font-semibold'>0</h1>
+                                <div className='block'>
+                                    <h1 className='font-bold'>To be received</h1>
+                                    <h1 className='text-xl md:text-2xl font-semibold'>0</h1>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </Link>
 
-                <div className="fixed bottom-4 right-4 flex flex-col items-center space-y-4">
+                <div className="fixed bottom-4 right-4 flex flex-col items-center space-y-4 ">
                     {isToggled && (
                         <div className="flex flex-col items-end space-y-2 mb-4">
                             <Link to="/customer">
@@ -151,7 +149,6 @@ const Dashboard = () => {
                                     <IoIosPaper className="h-6 w-6 text-white" />
                                 </div>
                             </div>
-                            {/* Add more icons and labels as needed */}
                         </div>
                     )}
                     <button
