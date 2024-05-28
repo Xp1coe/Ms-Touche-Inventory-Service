@@ -87,9 +87,9 @@ const Dashboard = () => {
                     <p className='font-serif font-bold text-center text-lg'>(In Quantity)</p>
                 </div>
 
-                <Link>
+                <Link to='/inventory'>
                     <div className="max-w-2xl mx-auto my-4 bg-white shadow-md rounded-lg overflow-hidden">
-                        <div className="px-6 py-4 flex flex-col md:flex-row gap-4 md:gap-10">
+                        <div className="px-6 py-4 flex flex-col md:flex-row gap-4 md:gap-44">
                             <div className='flex gap-4 md:gap-10'>
                                 <span className='border border-blue-500 bg-blue-500 p-[2px]'></span>
                                 <div className='block'>
@@ -113,9 +113,10 @@ const Dashboard = () => {
                         <div className="flex flex-col items-end space-y-2 mb-4">
                             <Link to="/customer">
                                 <div className="flex items-center">
-                                    <span className="mr-2">Customer</span>
-                                    <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center">
+                                    <span className="mr-2 hidden md:block">Customer</span>
+                                    <div className="w-12 h-12 bg-red-500 md:rounded-full rounded-lg flex px-12 md:px-0 items-center justify-center">
                                         <FaUserAlt className="h-6 w-6 text-white" />
+                                        <span className='md:hidden text-white'>Customer</span>
                                     </div>
                                 </div>
                             </Link>
