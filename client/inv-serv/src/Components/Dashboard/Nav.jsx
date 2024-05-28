@@ -27,9 +27,9 @@ const Nav = () => {
                     </div>
                     <div className="bg-gray-800 w-64 h-full">
                         <div className="p-4">
-                            <Link to="/" className="text-white block mb-4">Dashboard</Link>
-                            <Link to="/about" className="text-white block mb-4">Inventory</Link>
-                            <Link to="/contact" className="text-white block mb-4">Customers</Link>
+                            <Link to="/dashboard" className="text-white block mb-4">Dashboard</Link>
+                            <Link to="/inventory" className="text-white block mb-4">Inventory</Link>
+                            <Link to="/customer" className="text-white block mb-4">Customers</Link>
                             <Link to="/contact" className="text-white block mb-4">Sales Orders</Link>
                             <Link to="/contact" className="text-white block mb-4">Packages</Link>
                             <Link to="/contact" className="text-white block mb-4">Shipments</Link>
