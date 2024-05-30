@@ -69,7 +69,7 @@ const CustomerData = () => {
   const filteredCustomers = customers.filter((customer) => {
     return (
       (customer.customerDisplayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      customer.customerId.toLowerCase().includes(searchTerm.toLowerCase())) && // Check if customer ID matches
+        customer.customerId.toLowerCase().includes(searchTerm.toLowerCase())) && // Check if customer ID matches
       (
         (filterOptions.Business && customer.customerType === 'Business') || // Check if business filter is selected
         (filterOptions.Individual && customer.customerType === 'Individual') || // Check if individual filter is selected
@@ -81,20 +81,20 @@ const CustomerData = () => {
   return (
     <>
       <Nav />
-      <div className="p-8 bg-slate-300 h-screen">
+      <div className="p-8 bg-slate-300 min-h-screen">
         <h1 className="text-3xl mb-4 text-center">Customer Data</h1>
-        <div className="flex items-center justify-center mb-4">
-          <div className="relative">
+        <div className="flex flex-col md:flex-row md:items-center justify-center mb-4">
+          <div className="relative mb-4 md:mb-0 md:mr-4">
             <input
               type="text"
               placeholder="Search"
-              className="w-64 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+              className="w-full md:w-64 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
               value={searchTerm}
               onChange={handleSearch}
-            /> 
+            />
             <FiSearch className="absolute top-3 right-3 text-gray-400" />
           </div>
-          <div className="relative ml-4">
+          <div className="relative">
             <button className="bg-gray-200 text-gray-600 px-4 py-2 rounded-md flex items-center" onClick={toggleFilterOptions}>
               <FiFilter className="mr-2" />
               Filter
@@ -116,12 +116,12 @@ const CustomerData = () => {
         {loading ? (
           <p>Loading...</p>
         ) : (
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {filteredCustomers.map((customer) => (
               <div key={customer._id} className="bg-white rounded-lg shadow-md p-4 text-center">
-                <p>Customer Display Name: {customer.customerDisplayName}</p>
-                <p>Customer ID: {customer.customerId}</p>
-                <p>Customer Type: {customer.customerType}</p>
+                <p className="mb-2">Customer Display Name: {customer.customerDisplayName}</p>
+                <p className="mb-2">Customer ID: {customer.customerId}</p>
+                <p className="mb-2">Customer Type: {customer.customerType}</p>
                 <div className="flex justify-center mt-4">
                   <button className="bg-green-500 text-white px-4 py-2 rounded-md mr-2" onClick={() => handleEdit(customer.customerId)}>
                     <GrEdit />
@@ -143,3 +143,4 @@ const CustomerData = () => {
 };
 
 export default CustomerData;
+
