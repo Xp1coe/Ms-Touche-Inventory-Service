@@ -7,7 +7,7 @@ const Customer = () => {
       <Nav />
       <div className="bg-slate-300 pt-8 pb-8">
         <form action="" className="space-y-6">
-          <div className="block mx-auto p-8 bg-white shadow-lg rounded-md md:max-w-2xl lg:max-w-3xl xl:max-w-4xl">
+          <div className="block mx-auto p-8 bg-white shadow-xl rounded-md md:max-w-2xl lg:max-w-3xl xl:max-w-4xl">
             <h1 className="text-center text-3xl mb-6">Customer Information</h1>
 
             <div className="space-y-3">
