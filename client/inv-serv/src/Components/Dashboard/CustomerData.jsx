@@ -5,6 +5,9 @@ const CustomerData = () => {
   return (
     <>
     <Nav/>
+    <div>
+        Customers Data To be Displayed Here
+    </div>
     </>
   )
 }
