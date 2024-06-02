@@ -31,6 +31,19 @@ const customerSchema = new mongoose.Schema({
 
 const Customer = mongoose.model('Customer', customerSchema);
 
+const itemSchema = new mongoose.Schema({
+  itemType: String,
+  itemName: String,
+  sku: String,
+  quantity: Number,
+  unit: String,
+  sellingPrice: Number,
+  stock: Number,
+  image: String,
+});
+
+const Item = mongoose.model('Item', itemSchema);
+
 app.post('/api/customers', async (req, res) => {
   const customer = new Customer(req.body);
   try {
@@ -87,6 +100,65 @@ app.delete('/api/customers/:id', async (req, res) => {
     res.send('Customer deleted');
   } catch (error) {
     res.status(500).send('Error deleting customer');
+  }
+});
+
+app.post('/api/items', async (req, res) => {
+  const item = new Item(req.body);
+  try {
+    await item.save();
+    res.status(201).send(item);
+  } catch (error) {
+    res.status(400).send(error);
+  }
+});
+
+app.get('/api/items', async (req, res) => {
+  try {
+    const items = await Item.find();
+    res.status(200).json(items);
+  } catch (error) {
+    res.status(500).send(error);
+  }
+});
+
+app.get('/api/items/:id', async (req, res) => {
+  try {
+    const item = await Item.findById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ message: 'Item not found' });
+    }
+    res.json(item);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// New PUT endpoint for updating an item
+app.put('/api/items/:id', async (req, res) => {
+  try {
+    const item = await Item.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!item) {
+      return res.status(404).json({ message: 'Item not found' });
+    }
+    res.json(item);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+app.delete('/api/items/:id', async (req, res) => {
+  try {
+    const result = await Item.findByIdAndDelete(req.params.id);
+    if (!result) {
+      return res.status(404).send('Item not found');
+    }
+    res.send('Item deleted');
+  } catch (error) {
+    res.status(500).send('Error deleting item');
   }
 });
 

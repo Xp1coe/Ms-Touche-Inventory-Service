@@ -1,26 +1,24 @@
 import "./App.css";
-import Login from "./Components/Login/Login";
-import Register from "./Components/Login/Register";
-import Passreset from "./Components/Login/Passreset";
-import Dashboard from "./Components/Dashboard/Dashboard";
 import { Routes, Route } from "react-router-dom";
-import Inventory from "./Components/Dashboard/Inventory";
+import Login from "./Components/Login/Login";
+import Dashboard from "./Components/Dashboard/Dashboard";
 import Customer from "./Components/Dashboard/Customer/Customer";
 import CustomerData from "./Components/Dashboard/Customer/CustomerData";
 import CustomerDetail from "./Components/Dashboard/Customer/CustomerDetail";
+import AddItem from "./Components/Dashboard/Items/AddItem";
+import InventoryData from "./Components/Dashboard/Items/Inventory";
 
 function App() {
   return (
     <>
       <Routes>
         <Route path="/" element={<Login />} />
-        <Route path="/passreset" element={<Passreset />} />
-        <Route path="/register" element={<Register />} />
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/inventory" element={<Inventory />} />
         <Route path="/customer" element={<Customer />} />
         <Route path="/customerdata" element={<CustomerData />} />
         <Route path="/customerdetail/:_id" element={<CustomerDetail />} />
+        <Route path="/additems" element={<AddItem/>}/>
+        <Route path="/inventory" element={<InventoryData/>}/>
       </Routes>
     </>
   );

@@ -1,0 +1,112 @@
+import React, { useState, useEffect } from 'react';
+import { FiSearch, FiFilter } from 'react-icons/fi';
+import { MdDelete } from "react-icons/md";
+import Nav from '../Nav';
+import { Link } from 'react-router-dom';
+
+const InventoryData = () => {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showFilterOptions, setShowFilterOptions] = useState(false);
+
+  useEffect(() => {
+    fetchItemData();
+  }, []);
+
+  const fetchItemData = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/items');
+      if (!response.ok) {
+        throw new Error('Failed to fetch item data');
+      }
+      const data = await response.json();
+      if (!Array.isArray(data)) {
+        throw new Error('Invalid data format');
+      }
+      setItems(data);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error:', error.message);
+      setLoading(false);
+    }
+  };
+
+  const handleSearch = (event) => {
+    setSearchTerm(event.target.value);
+  };
+
+  const handleDelete = async (_id) => {
+    console.log('Attempting to delete item with ID:', _id);
+    try {
+      const response = await fetch(`http://localhost:5000/api/items/${_id}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) {
+        throw new Error('Failed to delete item');
+      }
+      console.log('Item deleted:', _id);
+      setItems(items.filter(item => item._id !== _id));
+    } catch (error) {
+      console.error('Error:', error.message);
+    }
+  };
+
+  const toggleFilterOptions = () => {
+    setShowFilterOptions(!showFilterOptions);
+  };
+
+  const filteredItems = items.filter((item) => {
+    return (
+      item.itemName.toLowerCase().includes(searchTerm.toLowerCase()) &&
+      item.quantity > 0
+    );
+  });
+
+  return (
+    <>
+      <Nav />
+      <div className="p-8 bg-slate-300 min-h-screen">
+        <h1 className="text-3xl mb-4 text-center">Inventory Data</h1>
+        <div className="flex flex-col md:flex-row md:items-center justify-center mb-4">
+          <div className="relative mb-4 md:mb-0 md:mr-4">
+            <input
+              type="text"
+              placeholder="Search"
+              className="w-full md:w-64 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+              value={searchTerm}
+              onChange={handleSearch}
+            />
+            <FiSearch className="absolute top-3 right-3 text-gray-400" />
+          </div>
+          <button className="bg-gray-200 text-gray-600 px-4 py-2 rounded-md flex items-center" onClick={toggleFilterOptions}>
+            <FiFilter className="mr-2" />
+            Filter
+          </button>
+        </div>
+        {loading ? (
+          <p>Loading...</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {filteredItems.map((item) => (
+              <div key={item._id} className="bg-white rounded-lg shadow-md p-4 text-center">
+                <p className="mb-2">{item.itemName}</p>
+                <img src={item.image} alt={item.itemName} className="mx-auto w-24 h-24 object-cover" />
+                <div className="mt-4">
+                  <button className="bg-red-500 text-white px-4 py-2 rounded-md" onClick={() => handleDelete(item._id)}>
+                    <MdDelete />
+                  </button>
+                  <Link to={`/itemdetail/${item._id}`} className="bg-blue-500 text-white px-4 py-2 rounded-md ml-2">
+                    View Details
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  );
+};
+
+export default InventoryData;

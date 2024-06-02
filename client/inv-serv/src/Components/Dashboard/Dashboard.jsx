@@ -120,12 +120,14 @@ const Dashboard = () => {
                                     </div>
                                 </div>
                             </Link>
-                            <div className="flex items-center">
-                                <span className="mr-2">Items</span>
-                                <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center">
-                                    <BsFillBagFill className="h-6 w-6 text-white" />
+                            <Link to='/additems'>
+                                <div className="flex items-center">
+                                    <span className="mr-2">Items</span>
+                                    <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center">
+                                        <BsFillBagFill className="h-6 w-6 text-white" />
+                                    </div>
                                 </div>
-                            </div>
+                            </Link>
                             <div className="flex items-center">
                                 <span className="mr-2">Sales Order</span>
                                 <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
