@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { FiSearch, FiFilter } from 'react-icons/fi'; // Importing icons from react-icons
-import Nav from './Nav';
-import { GrEdit } from "react-icons/gr";
+import { FiSearch, FiFilter } from 'react-icons/fi';
+import Nav from '../Nav';
 import { MdDelete } from "react-icons/md";
+import { Link } from 'react-router-dom';
 
 const CustomerData = () => {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterOptions, setFilterOptions] = useState({ Business: false, Individual: false });
-  const [showFilterOptions, setShowFilterOptions] = useState(false); // State to control visibility of filter options
+  const [showFilterOptions, setShowFilterOptions] = useState(false);
 
   useEffect(() => {
     fetchCustomerData();
@@ -37,24 +37,20 @@ const CustomerData = () => {
     setSearchTerm(event.target.value);
   };
 
-  const handleDelete = async (customerId) => {
+  const handleDelete = async (_id) => {
+    console.log('Attempting to delete customer with ID:', _id);
     try {
-      const response = await fetch(`http://localhost:5000/api/customers/${customerId}`, {
+      const response = await fetch(`http://localhost:5000/api/customers/${_id}`, {
         method: 'DELETE',
       });
       if (!response.ok) {
         throw new Error('Failed to delete customer');
       }
-      // Remove the deleted customer from the state
-      setCustomers(customers.filter(customer => customer.customerId !== customerId));
+      console.log('Customer deleted:', _id);
+      setCustomers(customers.filter(customer => customer._id !== _id));
     } catch (error) {
       console.error('Error:', error.message);
     }
-  };
-
-  const handleEdit = (customerId) => {
-    // Implement your edit functionality here
-    console.log('Edit customer:', customerId);
   };
 
   const handleFilter = (option) => {
@@ -65,15 +61,14 @@ const CustomerData = () => {
     setShowFilterOptions(!showFilterOptions);
   };
 
-  // Filter customers based on search term and filter options
   const filteredCustomers = customers.filter((customer) => {
     return (
       (customer.customerDisplayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        customer.customerId.toLowerCase().includes(searchTerm.toLowerCase())) && // Check if customer ID matches
+        customer.customerId.toLowerCase().includes(searchTerm.toLowerCase())) &&
       (
-        (filterOptions.Business && customer.customerType === 'Business') || // Check if business filter is selected
-        (filterOptions.Individual && customer.customerType === 'Individual') || // Check if individual filter is selected
-        (!filterOptions.Business && !filterOptions.Individual) // Display all customers if no filter is selected
+        (filterOptions.Business && customer.customerType === 'Business') ||
+        (filterOptions.Individual && customer.customerType === 'Individual') ||
+        (!filterOptions.Business && !filterOptions.Individual)
       )
     );
   });
@@ -122,17 +117,14 @@ const CustomerData = () => {
                 <p className="mb-2">Customer Display Name: {customer.customerDisplayName}</p>
                 <p className="mb-2">Customer ID: {customer.customerId}</p>
                 <p className="mb-2">Customer Type: {customer.customerType}</p>
-                <div className="flex justify-center mt-4">
-                  <button className="bg-green-500 text-white px-4 py-2 rounded-md mr-2" onClick={() => handleEdit(customer.customerId)}>
-                    <GrEdit />
-                  </button>
-                  <button className="bg-red-500 text-white px-4 py-2 rounded-md ml-2" onClick={() => handleDelete(customer.customerId)}>
+                <div className="flex justify-between mt-4">
+                  <button className="bg-red-500 text-white px-4 py-2 rounded-md" onClick={() => handleDelete(customer._id)}>
                     <MdDelete />
                   </button>
+                  <Link to={`/customerdetail/${customer._id}`} className="bg-blue-500 text-white px-4 py-2 rounded-md">
+                    View Details
+                  </Link>
                 </div>
-                <button className="bg-blue-500 text-white px-4 py-2 rounded-md w-full mt-4">
-                  View Details
-                </button>
               </div>
             ))}
           </div>
@@ -143,4 +135,3 @@ const CustomerData = () => {
 };
 
 export default CustomerData;
-
