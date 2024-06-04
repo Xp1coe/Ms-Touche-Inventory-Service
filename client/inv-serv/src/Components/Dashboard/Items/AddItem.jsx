@@ -12,7 +12,8 @@ function AddItemForm() {
     quantity: "",
     unit: "",
     sellingPrice: "",
-    stock: "", // Added stock field
+    stock: "",
+    category: "", // Added category field
     image: null,
   });
 
@@ -53,6 +54,7 @@ function AddItemForm() {
         unit: "",
         sellingPrice: "",
         stock: "",
+        category: "",
         image: null,
       });
       toast.success('Item added successfully'); // Show toast notification
@@ -220,6 +222,24 @@ function AddItemForm() {
               />
             </div>
 
+            <div>
+              <label htmlFor="category" className="block text-lg">Category*</label>
+              <select
+                id="category"
+                name="category"
+                className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                value={formData.category}
+                onChange={handleChange}
+                required
+              >
+                <option value="" disabled>Select Category</option>
+                <option value="Perfumes">Perfumes</option>
+                <option value="Soaps">Soaps</option>
+                <option value="Beauty Products">Beauty Products</option>
+                <option value="Creams">Creams</option>
+              </select>
+            </div>
+
             <button type="submit" className="text-center w-full bg-blue-500 hover:bg-blue-700 p-2 text-white rounded-sm transition ease-in-out duration-300">Add Item</button>
           </div>
         </form>
@@ -229,4 +249,3 @@ function AddItemForm() {
 }
 
 export default AddItemForm;
-

@@ -39,6 +39,7 @@ const itemSchema = new mongoose.Schema({
   unit: String,
   sellingPrice: Number,
   stock: Number,
+  category: String,
   image: String,
 });
 

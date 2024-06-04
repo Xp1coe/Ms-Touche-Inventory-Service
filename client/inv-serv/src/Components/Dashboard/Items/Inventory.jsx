@@ -9,6 +9,7 @@ const InventoryData = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [showFilterOptions, setShowFilterOptions] = useState(false);
+  const [selectedFilters, setSelectedFilters] = useState([]);
 
   useEffect(() => {
     fetchItemData();
@@ -56,11 +57,19 @@ const InventoryData = () => {
     setShowFilterOptions(!showFilterOptions);
   };
 
+  const handleFilterChange = (event) => {
+    const { value, checked } = event.target;
+    if (checked) {
+      setSelectedFilters([...selectedFilters, value]);
+    } else {
+      setSelectedFilters(selectedFilters.filter(filter => filter !== value));
+    }
+  };
+
   const filteredItems = items.filter((item) => {
-    return (
-      item.itemName.toLowerCase().includes(searchTerm.toLowerCase()) &&
-      item.quantity > 0
-    );
+    const matchesSearchTerm = item.itemName.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesFilters = selectedFilters.length === 0 || selectedFilters.includes(item.category);
+    return matchesSearchTerm && matchesFilters && item.quantity > 0;
   });
 
   return (
@@ -79,21 +88,41 @@ const InventoryData = () => {
             />
             <FiSearch className="absolute top-3 right-3 text-gray-400" />
           </div>
-          <button className="bg-gray-200 text-gray-600 px-4 py-2 rounded-md flex items-center" onClick={toggleFilterOptions}>
-            <FiFilter className="mr-2" />
-            Filter
-          </button>
+          <div className="relative">
+            <button className="bg-gray-200 text-gray-600 px-4 py-2 rounded-md flex items-center" onClick={toggleFilterOptions}>
+              <FiFilter className="mr-2" />
+              Filter
+            </button>
+            {showFilterOptions && (
+              <div className="absolute top-10 right-0 bg-white border border-gray-300 rounded-lg shadow-lg p-4 mt-2">
+                <div className="flex flex-wrap gap-4">
+                  {['Soaps', 'Beauty products', 'Creams', 'Perfumes'].map((category) => (
+                    <label key={category} className="flex items-center">
+                      <input
+                        type="checkbox"
+                        value={category}
+                        checked={selectedFilters.includes(category)}
+                        onChange={handleFilterChange}
+                        className="mr-2"
+                      />
+                      {category}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
         {loading ? (
           <p>Loading...</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {filteredItems.map((item) => (
-              <div key={item._id} className="bg-white rounded-lg shadow-md p-4 text-center">
+              <div key={item._id} className="bg-white rounded-lg shadow-md p-1 w-72 text-center">
                 <p className="mb-2">{item.itemName}</p>
-                <img src={item.image} alt={item.itemName} className="mx-auto w-24 h-24 object-cover" />
-                <div className="mt-4">
-                  <button className="bg-red-500 text-white px-4 py-2 rounded-md" onClick={() => handleDelete(item._id)}>
+                <img src={item.image} alt={item.itemName} className="mx-auto w-full h-72 object-cover" />
+                <div className="mt-4 flex">
+                  <button className="bg-red-500 text-white px-4 py-2 rounded-md items-center" onClick={() => handleDelete(item._id)}>
                     <MdDelete />
                   </button>
                   <Link to={`/itemdetail/${item._id}`} className="bg-blue-500 text-white px-4 py-2 rounded-md ml-2">
