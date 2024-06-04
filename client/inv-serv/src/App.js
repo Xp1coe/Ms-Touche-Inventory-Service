@@ -7,6 +7,7 @@ import CustomerData from "./Components/Dashboard/Customer/CustomerData";
 import CustomerDetail from "./Components/Dashboard/Customer/CustomerDetail";
 import AddItem from "./Components/Dashboard/Items/AddItem";
 import InventoryData from "./Components/Dashboard/Items/Inventory";
+import ItemDetail from "./Components/Dashboard/Items/ItemDetail";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
         <Route path="/customerdetail/:_id" element={<CustomerDetail />} />
         <Route path="/additems" element={<AddItem/>}/>
         <Route path="/inventory" element={<InventoryData/>}/>
+        <Route path="/itemdetail/:id" element={<ItemDetail/>}/>
       </Routes>
     </>
   );

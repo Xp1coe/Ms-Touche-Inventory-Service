@@ -96,7 +96,7 @@ const InventoryData = () => {
             {showFilterOptions && (
               <div className="absolute top-10 right-0 bg-white border border-gray-300 rounded-lg shadow-lg p-4 mt-2">
                 <div className="flex flex-wrap gap-4">
-                  {['Soaps', 'Beauty products', 'Creams', 'Perfumes'].map((category) => (
+                  {['Soaps', 'Beauty Products', 'Creams', 'Perfumes'].map((category) => (
                     <label key={category} className="flex items-center">
                       <input
                         type="checkbox"
@@ -116,13 +116,21 @@ const InventoryData = () => {
         {loading ? (
           <p>Loading...</p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredItems.map((item) => (
-              <div key={item._id} className="bg-white rounded-lg shadow-md p-1 w-72 text-center">
-                <p className="mb-2">{item.itemName}</p>
-                <img src={item.image} alt={item.itemName} className="mx-auto w-full h-72 object-cover" />
-                <div className="mt-4 flex">
-                  <button className="bg-red-500 text-white px-4 py-2 rounded-md items-center" onClick={() => handleDelete(item._id)}>
+              <div key={item._id} className="bg-white rounded-lg shadow-md p-4 flex flex-col items-center">
+                <p className="mb-2 text-lg font-semibold">{item.itemName}</p>
+                <img
+                  src={item.image}
+                  alt={item.itemName}
+                  className="w-full h-48 object-cover mb-4 rounded"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = 'https://via.placeholder.com/150'; // Replace with your fallback image URL
+                  }}
+                />
+                <div className="mt-4 flex justify-center p-4">
+                  <button className="bg-red-500 text-white px-4 py-2 rounded-md flex items-center" onClick={() => handleDelete(item._id)}>
                     <MdDelete />
                   </button>
                   <Link to={`/itemdetail/${item._id}`} className="bg-blue-500 text-white px-4 py-2 rounded-md ml-2">
