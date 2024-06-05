@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Nav from './Nav';
 import { AiOutlinePlus, AiOutlineClose } from 'react-icons/ai';
 import { FaUserAlt } from "react-icons/fa";
@@ -14,10 +14,29 @@ import { PiBoxArrowUpFill } from "react-icons/pi";
 
 const Dashboard = () => {
     const [isToggled, setIsToggled] = useState(false);
+    const [inventoryTotal, setInventoryTotal] = useState(0);
 
     const toggleButton = () => {
         setIsToggled(prevState => !prevState);
     };
+
+    useEffect(() => {
+        const fetchInventoryData = async () => {
+            try {
+                const response = await fetch('http://localhost:5000/api/items');
+                if (!response.ok) {
+                    throw new Error('Failed to fetch inventory data');
+                }
+                const data = await response.json();
+                const total = data.reduce((sum, item) => sum + item.quantity, 0);
+                setInventoryTotal(total);
+            } catch (error) {
+                console.error('Error:', error.message);
+            }
+        };
+
+        fetchInventoryData();
+    }, []);
 
     return (
         <>
@@ -58,7 +77,7 @@ const Dashboard = () => {
                         <div className="px-6 py-4">
                             <div className='flex gap-4 md:gap-10'>
                                 <span className='border border-yellow-300 bg-yellow-300 p-[2px]'></span>
-                                < PiBoxArrowUpFill className='flex text-white bg-yellow-400 text-6xl p-1 rounded-full items-center' />
+                                <PiBoxArrowUpFill className='flex text-white bg-yellow-400 text-6xl p-1 rounded-full items-center' />
                                 <div className='block'>
                                     <h1 className='text-xl md:text-2xl font-semibold'>0</h1>
                                     <h1 className='font-bold'>Packages to be Delivered</h1>
@@ -94,7 +113,7 @@ const Dashboard = () => {
                                 <span className='border border-blue-500 bg-blue-500 p-[2px]'></span>
                                 <div className='block'>
                                     <h1 className='font-bold'>In Hand</h1>
-                                    <h1 className='text-xl md:text-2xl font-semibold'>0</h1>
+                                    <h1 className='text-xl md:text-2xl font-semibold'>{inventoryTotal}</h1>
                                 </div>
                             </div>
                             <div className='flex gap-4 md:gap-10'>

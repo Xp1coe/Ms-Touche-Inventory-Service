@@ -31,10 +31,24 @@ const ItemDetail = () => {
         setEditing(!editing);
     };
 
-    const handleSaveChanges = () => {
-        // Logic to save changes to the item data
-        // You can make an API call to update the item in the backend here
-        // After saving changes, setEditing(false) to exit editing mode
+    const handleSaveChanges = async () => {
+        try {
+            const response = await fetch(`http://localhost:5000/api/items/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(item)
+            });
+            if (!response.ok) {
+                throw new Error('Failed to update item');
+            }
+            const updatedItem = await response.json();
+            setItem(updatedItem);
+            setEditing(false);
+        } catch (error) {
+            console.error('Error:', error.message);
+        }
     };
 
     if (loading) {
@@ -80,37 +94,91 @@ const ItemDetail = () => {
                         </>
                     ) : (
                         <>
-                            {/* Render edit form here */}
-                            {/* Example: */}
-                            <input
-                                type="text"
-                                value={item.itemName}
-                                onChange={(e) => setItem({ ...item, itemName: e.target.value })}
-                                className="w-full px-4 py-2 border border-gray-300 rounded-lg mb-4 focus:outline-none focus:border-blue-500"
-                            />
-                            {/* Other fields */}
-                            <input
-                                type="text"
-                                value={item.sku}
-                                onChange={(e) => setItem({ ...item, sku: e.target.value })}
-                                className="w-full px-4 py-2 border border-gray-300 rounded-lg mb-4 focus:outline-none focus:border-blue-500"
-                            />
-                            <input
-                                type="number"
-                                value={item.quantity}
-                                onChange={(e) => setItem({ ...item, quantity: e.target.value })}
-                                className="w-full px-4 py-2 border border-gray-300 rounded-lg mb-4 focus:outline-none focus:border-blue-500"
-                            />
-                            {/* Add similar input fields for other item properties */}
-
+                            <div className="mb-4">
+                                <label className="block text-gray-700 text-sm font-bold mb-2">Item Name:</label>
+                                <input
+                                    type="text"
+                                    value={item.itemName}
+                                    onChange={(e) => setItem({ ...item, itemName: e.target.value })}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                />
+                            </div>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 text-sm font-bold mb-2">SKU:</label>
+                                <input
+                                    type="text"
+                                    value={item.sku}
+                                    onChange={(e) => setItem({ ...item, sku: e.target.value })}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                />
+                            </div>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 text-sm font-bold mb-2">Quantity:</label>
+                                <input
+                                    type="number"
+                                    value={item.quantity}
+                                    onChange={(e) => setItem({ ...item, quantity: e.target.value })}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                />
+                            </div>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 text-sm font-bold mb-2">Unit:</label>
+                                <input
+                                    type="text"
+                                    value={item.unit}
+                                    onChange={(e) => setItem({ ...item, unit: e.target.value })}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                />
+                            </div>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 text-sm font-bold mb-2">Selling Price:</label>
+                                <input
+                                    type="number"
+                                    value={item.sellingPrice}
+                                    onChange={(e) => setItem({ ...item, sellingPrice: e.target.value })}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                />
+                            </div>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 text-sm font-bold mb-2">Available Stock:</label>
+                                <input
+                                    type="number"
+                                    value={item.stock}
+                                    onChange={(e) => setItem({ ...item, stock: e.target.value })}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                />
+                            </div>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 text-sm font-bold mb-2">Category:</label>
+                                <input
+                                    type="text"
+                                    value={item.category}
+                                    onChange={(e) => setItem({ ...item, category: e.target.value })}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                />
+                            </div>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 text-sm font-bold mb-2">Item Type:</label>
+                                <input
+                                    type="text"
+                                    value={item.itemType}
+                                    onChange={(e) => setItem({ ...item, itemType: e.target.value })}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                />
+                            </div>
                             <button
                                 onClick={handleSaveChanges}
                                 className="bg-green-500 text-white px-4 py-2 rounded-md mt-4 inline-block"
                             >
                                 Save Changes
                             </button>
+                            <button
+                                onClick={handleEditClick}
+                                className="bg-red-500 text-white px-4 py-2 rounded-md mt-4 inline-block ml-2"
+                            >
+                                Cancel
+                            </button>
                         </>
-
                     )}
                 </div>
             </div>
