@@ -8,6 +8,8 @@ import CustomerDetail from "./Components/Dashboard/Customer/CustomerDetail";
 import AddItem from "./Components/Dashboard/Items/AddItem";
 import InventoryData from "./Components/Dashboard/Items/Inventory";
 import ItemDetail from "./Components/Dashboard/Items/ItemDetail";
+import Settings from "./Components/Settings/Settings";
+import Salesorder from "./Components/Dashboard/Sales/Salesorder";
 
 function App() {
   return (
@@ -21,6 +23,8 @@ function App() {
         <Route path="/additems" element={<AddItem/>}/>
         <Route path="/inventory" element={<InventoryData/>}/>
         <Route path="/itemdetail/:id" element={<ItemDetail/>}/>
+        <Route path="/settings" element={<Settings/>}/>
+        <Route path="/salesorder" element={<Salesorder/>} />
       </Routes>
     </>
   );

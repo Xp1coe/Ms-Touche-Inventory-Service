@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import Nav from '../Nav';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const ItemDetail = () => {
     const { id } = useParams();
@@ -46,6 +48,7 @@ const ItemDetail = () => {
             const updatedItem = await response.json();
             setItem(updatedItem);
             setEditing(false);
+            toast.success('Changes saved successfully!');
         } catch (error) {
             console.error('Error:', error.message);
         }
@@ -88,9 +91,11 @@ const ItemDetail = () => {
                             <p><strong>Available Stock:</strong> {item.stock}</p>
                             <p><strong>Category:</strong> {item.category}</p>
                             <p><strong>Item Type:</strong> {item.itemType}</p>
-                            <button onClick={handleEditClick} className="bg-blue-500 text-white px-4 py-2 rounded-md mt-4 inline-block">
-                                Edit Info
-                            </button>
+                            <div className="flex justify-center">
+                                <button onClick={handleEditClick} className="bg-blue-500 text-white px-4 py-2 rounded-md mt-4">
+                                    Edit Info
+                                </button>
+                            </div>
                         </>
                     ) : (
                         <>
@@ -166,22 +171,19 @@ const ItemDetail = () => {
                                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
                                 />
                             </div>
-                            <button
-                                onClick={handleSaveChanges}
-                                className="bg-green-500 text-white px-4 py-2 rounded-md mt-4 inline-block"
-                            >
-                                Save Changes
-                            </button>
-                            <button
-                                onClick={handleEditClick}
-                                className="bg-red-500 text-white px-4 py-2 rounded-md mt-4 inline-block ml-2"
-                            >
-                                Cancel
-                            </button>
+                            <div className="flex justify-center">
+                                <button
+                                    onClick={handleSaveChanges}
+                                    className="bg-green-500 text-white px-4 py-2 rounded-md mt-4"
+                                >
+                                    Save Changes
+                                </button>
+                            </div>
                         </>
                     )}
                 </div>
             </div>
+            <ToastContainer />
         </>
     );
 };

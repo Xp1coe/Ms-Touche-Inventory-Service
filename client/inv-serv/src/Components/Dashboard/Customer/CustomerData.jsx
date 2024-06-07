@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FiSearch, FiFilter } from 'react-icons/fi';
 import Nav from '../Nav';
 import { MdDelete } from "react-icons/md";
 import { Link } from 'react-router-dom';
+import LoadingBar from 'react-top-loading-bar';
 
 const CustomerData = () => {
   const [customers, setCustomers] = useState([]);
@@ -10,6 +11,7 @@ const CustomerData = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterOptions, setFilterOptions] = useState({ Business: false, Individual: false });
   const [showFilterOptions, setShowFilterOptions] = useState(false);
+  const loadingBarRef = useRef(null);
 
   useEffect(() => {
     fetchCustomerData();
@@ -17,6 +19,7 @@ const CustomerData = () => {
 
   const fetchCustomerData = async () => {
     try {
+      loadingBarRef.current.continuousStart(30); // Start the loading bar at 30%
       const response = await fetch('http://localhost:5000/api/customers');
       if (!response.ok) {
         throw new Error('Failed to fetch customer data');
@@ -27,9 +30,11 @@ const CustomerData = () => {
       }
       setCustomers(data);
       setLoading(false);
+      loadingBarRef.current.complete(); // Complete the loading bar
     } catch (error) {
       console.error('Error:', error.message);
       setLoading(false);
+      loadingBarRef.current.complete(); // Complete the loading bar on error
     }
   };
 
@@ -75,6 +80,7 @@ const CustomerData = () => {
 
   return (
     <>
+      <LoadingBar color="#f11946" ref={loadingBarRef} />
       <Nav />
       <div className="p-8 bg-slate-300 min-h-screen">
         <h1 className="text-3xl mb-4 text-center">Customer Data</h1>

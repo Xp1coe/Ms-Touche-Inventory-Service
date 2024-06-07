@@ -110,6 +110,7 @@ const Customer = () => {
                     className="mr-2"
                     checked={formData.customerType === 'Individual'}
                     onChange={handleChange}
+                    defaultChecked
                   />
                   <label htmlFor="CustomerTypeIndividual">Individual</label>
                 </div>

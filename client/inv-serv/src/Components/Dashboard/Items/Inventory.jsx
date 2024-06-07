@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FiSearch, FiFilter } from 'react-icons/fi';
 import { MdDelete } from "react-icons/md";
 import Nav from '../Nav';
 import { Link } from 'react-router-dom';
+import LoadingBar from 'react-top-loading-bar';
 
 const InventoryData = () => {
   const [items, setItems] = useState([]);
@@ -10,6 +11,7 @@ const InventoryData = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showFilterOptions, setShowFilterOptions] = useState(false);
   const [selectedFilters, setSelectedFilters] = useState([]);
+  const loadingBarRef = useRef(null);
 
   useEffect(() => {
     fetchItemData();
@@ -17,6 +19,7 @@ const InventoryData = () => {
 
   const fetchItemData = async () => {
     try {
+      loadingBarRef.current.continuousStart(30); // Start the loading bar at 30%
       const response = await fetch('http://localhost:5000/api/items');
       if (!response.ok) {
         throw new Error('Failed to fetch item data');
@@ -27,9 +30,11 @@ const InventoryData = () => {
       }
       setItems(data);
       setLoading(false);
+      loadingBarRef.current.complete(); // Complete the loading bar
     } catch (error) {
       console.error('Error:', error.message);
       setLoading(false);
+      loadingBarRef.current.complete(); // Complete the loading bar on error
     }
   };
 
@@ -75,6 +80,7 @@ const InventoryData = () => {
   return (
     <>
       <Nav />
+      <LoadingBar color="#f11946" ref={loadingBarRef} />
       <div className="p-8 bg-slate-300 min-h-screen">
         <h1 className="text-3xl mb-4 text-center">Inventory Data</h1>
         <div className="flex flex-col md:flex-row md:items-center justify-center mb-4">

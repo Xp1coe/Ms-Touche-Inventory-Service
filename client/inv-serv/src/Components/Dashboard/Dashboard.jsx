@@ -28,7 +28,7 @@ const Dashboard = () => {
                     throw new Error('Failed to fetch inventory data');
                 }
                 const data = await response.json();
-                const total = data.reduce((sum, item) => sum + item.quantity, 0);
+                const total = data.reduce((sum, item) => sum + item.stock, 0);
                 setInventoryTotal(total);
             } catch (error) {
                 console.error('Error:', error.message);
@@ -147,12 +147,14 @@ const Dashboard = () => {
                                     </div>
                                 </div>
                             </Link>
-                            <div className="flex items-center">
-                                <span className="mr-2">Sales Order</span>
-                                <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
-                                    <IoCart className="h-6 w-6 text-white" />
+                            <Link to='/salesorder'>
+                                <div className="flex items-center">
+                                    <span className="mr-2">Sales Order</span>
+                                    <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
+                                        <IoCart className="h-6 w-6 text-white" />
+                                    </div>
                                 </div>
-                            </div>
+                            </Link>
                             <div className="flex items-center">
                                 <span className="mr-2">Purchase Order</span>
                                 <div className="w-12 h-12 bg-yellow-500 rounded-full flex items-center justify-center">
