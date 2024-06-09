@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FiSearch, FiFilter } from 'react-icons/fi';
 import Nav from '../Nav';
-import { MdDelete } from "react-icons/md";
 import { Link } from 'react-router-dom';
 import LoadingBar from 'react-top-loading-bar';
 
@@ -40,22 +39,6 @@ const CustomerData = () => {
 
   const handleSearch = (event) => {
     setSearchTerm(event.target.value);
-  };
-
-  const handleDelete = async (_id) => {
-    console.log('Attempting to delete customer with ID:', _id);
-    try {
-      const response = await fetch(`http://localhost:5000/api/customers/${_id}`, {
-        method: 'DELETE',
-      });
-      if (!response.ok) {
-        throw new Error('Failed to delete customer');
-      }
-      console.log('Customer deleted:', _id);
-      setCustomers(customers.filter(customer => customer._id !== _id));
-    } catch (error) {
-      console.error('Error:', error.message);
-    }
   };
 
   const handleFilter = (option) => {
@@ -123,10 +106,7 @@ const CustomerData = () => {
                 <p className="mb-2">Customer Display Name: {customer.customerDisplayName}</p>
                 <p className="mb-2">Customer ID: {customer.customerId}</p>
                 <p className="mb-2">Customer Type: {customer.customerType}</p>
-                <div className="flex justify-between mt-4">
-                  <button className="bg-red-500 text-white px-4 py-2 rounded-md" onClick={() => handleDelete(customer._id)}>
-                    <MdDelete />
-                  </button>
+                <div className="flex justify-center">
                   <Link to={`/customerdetail/${customer._id}`} className="bg-blue-500 text-white px-4 py-2 rounded-md">
                     View Details
                   </Link>

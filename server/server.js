@@ -1,7 +1,10 @@
-const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
-const bodyParser = require('body-parser');
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+const bodyParser = require("body-parser");
+const Settings = require("./Models/Settings"); // Import the Settings model
+const Customer = require("./Models/Customer");
+const Item = require("./Models/Items");
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -9,43 +12,15 @@ const port = process.env.PORT || 5000;
 app.use(cors());
 app.use(bodyParser.json());
 
-const uri = 'mongodb+srv://xp1coe5121:xp123@ms-touche.ot4apiy.mongodb.net/?retryWrites=true&w=majority&appName=Ms-Touche';
+const uri =
+  "mongodb+srv://xp1coe5121:xp123@ms-touche.ot4apiy.mongodb.net/?retryWrites=true&w=majority&appName=Ms-Touche";
 
-mongoose.connect(uri, { useNewUrlParser: true, useUnifiedTopology: true })
-  .then(() => console.log('MongoDB connected'))
-  .catch(err => console.log(err));
+mongoose
+  .connect(uri, { useNewUrlParser: true, useUnifiedTopology: true })
+  .then(() => console.log("MongoDB connected"))
+  .catch((err) => console.log(err));
 
-const customerSchema = new mongoose.Schema({
-  customerType: String,
-  salutation: String,
-  firstName: String,
-  lastName: String,
-  companyName: String,
-  customerDisplayName: String,
-  email: String,
-  phone: String,
-  mobile: String,
-  paymentTerms: String,
-  customerId: String,
-});
-
-const Customer = mongoose.model('Customer', customerSchema);
-
-const itemSchema = new mongoose.Schema({
-  itemType: String,
-  itemName: String,
-  sku: String,
-  quantity: Number,
-  unit: String,
-  sellingPrice: Number,
-  stock: Number,
-  category: String,
-  image: String,
-});
-
-const Item = mongoose.model('Item', itemSchema);
-
-app.post('/api/customers', async (req, res) => {
+app.post("/api/customers", async (req, res) => {
   const customer = new Customer(req.body);
   try {
     await customer.save();
@@ -55,7 +30,7 @@ app.post('/api/customers', async (req, res) => {
   }
 });
 
-app.get('/api/customers', async (req, res) => {
+app.get("/api/customers", async (req, res) => {
   try {
     const customers = await Customer.find();
     res.status(200).json(customers);
@@ -64,11 +39,11 @@ app.get('/api/customers', async (req, res) => {
   }
 });
 
-app.get('/api/customers/:id', async (req, res) => {
+app.get("/api/customers/:id", async (req, res) => {
   try {
     const customer = await Customer.findById(req.params.id);
     if (!customer) {
-      return res.status(404).json({ message: 'Customer not found' });
+      return res.status(404).json({ message: "Customer not found" });
     }
     res.json(customer);
   } catch (err) {
@@ -77,14 +52,14 @@ app.get('/api/customers/:id', async (req, res) => {
 });
 
 // New PUT endpoint for updating a customer
-app.put('/api/customers/:id', async (req, res) => {
+app.put("/api/customers/:id", async (req, res) => {
   try {
     const customer = await Customer.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true,
     });
     if (!customer) {
-      return res.status(404).json({ message: 'Customer not found' });
+      return res.status(404).json({ message: "Customer not found" });
     }
     res.json(customer);
   } catch (err) {
@@ -92,19 +67,19 @@ app.put('/api/customers/:id', async (req, res) => {
   }
 });
 
-app.delete('/api/customers/:id', async (req, res) => {
+app.delete("/api/customers/:id", async (req, res) => {
   try {
     const result = await Customer.findByIdAndDelete(req.params.id);
     if (!result) {
-      return res.status(404).send('Customer not found');
+      return res.status(404).send("Customer not found");
     }
-    res.send('Customer deleted');
+    res.send("Customer deleted");
   } catch (error) {
-    res.status(500).send('Error deleting customer');
+    res.status(500).send("Error deleting customer");
   }
 });
 
-app.post('/api/items', async (req, res) => {
+app.post("/api/items", async (req, res) => {
   const item = new Item(req.body);
   try {
     await item.save();
@@ -114,7 +89,7 @@ app.post('/api/items', async (req, res) => {
   }
 });
 
-app.get('/api/items', async (req, res) => {
+app.get("/api/items", async (req, res) => {
   try {
     const items = await Item.find();
     res.status(200).json(items);
@@ -123,11 +98,11 @@ app.get('/api/items', async (req, res) => {
   }
 });
 
-app.get('/api/items/:id', async (req, res) => {
+app.get("/api/items/:id", async (req, res) => {
   try {
     const item = await Item.findById(req.params.id);
     if (!item) {
-      return res.status(404).json({ message: 'Item not found' });
+      return res.status(404).json({ message: "Item not found" });
     }
     res.json(item);
   } catch (err) {
@@ -136,14 +111,14 @@ app.get('/api/items/:id', async (req, res) => {
 });
 
 // New PUT endpoint for updating an item
-app.put('/api/items/:id', async (req, res) => {
+app.put("/api/items/:id", async (req, res) => {
   try {
     const item = await Item.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true,
     });
     if (!item) {
-      return res.status(404).json({ message: 'Item not found' });
+      return res.status(404).json({ message: "Item not found" });
     }
     res.json(item);
   } catch (err) {
@@ -151,27 +126,67 @@ app.put('/api/items/:id', async (req, res) => {
   }
 });
 
-app.delete('/api/items/:id', async (req, res) => {
+app.delete("/api/items/:id", async (req, res) => {
   try {
     const result = await Item.findByIdAndDelete(req.params.id);
     if (!result) {
-      return res.status(404).send('Item not found');
+      return res.status(404).send("Item not found");
     }
-    res.send('Item deleted');
+    res.send("Item deleted");
   } catch (error) {
-    res.status(500).send('Error deleting item');
+    res.status(500).send("Error deleting item");
   }
 });
 
-app.get('/api/items/:id', async (req, res) => {
+app.get("/api/items/:id", async (req, res) => {
   try {
     const item = await Item.findById(req.params.id);
     if (!item) {
-      return res.status(404).json({ message: 'Item not found' });
+      return res.status(404).json({ message: "Item not found" });
     }
     res.json(item);
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+});
+
+app.post("/api/settings", async (req, res) => {
+  try {
+    const settings = req.body;
+    const updatedSettings = await Settings.findOneAndUpdate({}, settings, {
+      new: true,
+      upsert: true,
+    });
+    res.status(201).send(updatedSettings);
+  } catch (error) {
+    res.status(400).send(error);
+  }
+});
+
+app.get("/api/settings", async (req, res) => {
+  try {
+    const settings = await Settings.findOne(); // Assuming there is only one settings document
+    if (!settings) {
+      return res.status(404).json({ message: "Settings not found" });
+    }
+    res.json(settings);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.delete("/api/settings/delete/:id", async (req, res) => {
+  try {
+    const settings = await Settings.findOne();
+    if (!settings) {
+      return res.status(404).json({ message: "Settings not found" });
+    }
+    const { index } = req.params;
+    settings.additionalFields.splice(index, 1);
+    const updatedSettings = await settings.save();
+    res.json(updatedSettings);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 });
 

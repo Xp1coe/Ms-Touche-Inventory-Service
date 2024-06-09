@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Nav from '../Nav';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { IoMdSettings } from "react-icons/io";
 
 const Customer = () => {
   const [formData, setFormData] = useState({
-    customerType: 'Business',
+    customerType: 'Individual',
     salutation: 'Mr',
     firstName: '',
     lastName: '',
@@ -15,15 +16,67 @@ const Customer = () => {
     phone: '',
     mobile: '',
     paymentTerms: 'Due on Receipt',
-    customerId: '' // Added customer ID field 
+    customerId: '',
+    billingAttention: '',
+    billingStreet1: '',
+    billingStreet2: '',
+    billingCity: '',
+    billingState: '',
+    billingZipCode: '',
+    shippingAttention: '',
+    shippingStreet1: '',
+    shippingStreet2: '',
+    shippingCity: '',
+    shippingState: '',
+    shippingZipCode: ''
   });
+  const [existingFields, setExistingFields] = useState([]);
+  
+  useEffect(() => {
+    // Fetch existing payment terms when component mounts
+    fetchExistingPaymentTerms();
+  }, []);
+
+  const fetchExistingPaymentTerms = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/settings');
+      if (!response.ok) {
+        throw new Error('Failed to fetch existing payment terms');
+      }
+      const data = await response.json();
+      const existingFields = data.additionalFields || [];
+      // Optionally, you can log the existing payment terms
+      console.log('Existing Payment Terms:', existingFields);
+      // Set the existing payment terms to state
+      setExistingFields(existingFields);
+    } catch (error) {
+      console.error('Error fetching existing payment terms:', error.message);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
+    setFormData((prevData) => ({
+      ...prevData,
       [name]: value
-    });
+    }));
+  };
+
+  const generateCustomerId = async () => {
+    let unique = false;
+    let newCustomerId = '';
+    while (!unique) {
+      newCustomerId = `#CO${Math.floor(10000 + Math.random() * 90000)}`;
+      const response = await fetch(`http://localhost:5000/api/customers/checkId/${newCustomerId}`);
+      const data = await response.json();
+      if (!data.exists) {
+        unique = true;
+      }
+    }
+    setFormData((prevData) => ({
+      ...prevData,
+      customerId: newCustomerId
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -42,7 +95,7 @@ const Customer = () => {
         console.log('Customer added:', customer);
         toast.success('Customer added successfully'); // Show toast notification
         setFormData({  // Reset form data after successful submission
-          customerType: 'Business',
+          customerType: 'Individual', // Reset to default 'Individual'
           salutation: 'Mr',
           firstName: '',
           lastName: '',
@@ -52,7 +105,19 @@ const Customer = () => {
           phone: '',
           mobile: '',
           paymentTerms: 'Due on Receipt',
-          customerId: ''// Added customer ID field
+          customerId: '', // Reset customer ID field
+          billingAttention: '',
+          billingStreet1: '',
+          billingStreet2: '',
+          billingCity: '',
+          billingState: '',
+          billingZipCode: '',
+          shippingAttention: '',
+          shippingStreet1: '',
+          shippingStreet2: '',
+          shippingCity: '',
+          shippingState: '',
+          shippingZipCode: ''
         });
       } else {
         console.error('Failed to add customer');
@@ -64,6 +129,25 @@ const Customer = () => {
     }
   };
 
+  useEffect(() => {
+    setFormData((prevData) => ({
+      ...prevData,
+      customerDisplayName: `${prevData.salutation} ${prevData.firstName} ${prevData.lastName}`.trim()
+    }));
+  }, [formData.salutation, formData.firstName, formData.lastName]); // Include only necessary dependencies in the array  
+
+  const copyBillingAddress = () => {
+    setFormData((prevData) => ({
+      ...prevData,
+      shippingAttention: prevData.billingAttention,
+      shippingStreet1: prevData.billingStreet1,
+      shippingStreet2: prevData.billingStreet2,
+      shippingCity: prevData.billingCity,
+      shippingState: prevData.billingState,
+      shippingZipCode: prevData.billingZipCode
+    }));
+  };
+
   return (
     <>
       <Nav />
@@ -72,18 +156,24 @@ const Customer = () => {
           <div className="block mx-auto p-8 bg-white shadow-xl rounded-md md:max-w-2xl lg:max-w-3xl xl:max-w-4xl space-y-4">
             <h1 className="text-center text-3xl mb-6">Customer Information</h1>
 
-            <div>
+            <div className='mb-4 relative'>
               <label className="block text-lg">Customer ID*</label>
-              <input
-                type="text"
-                id="customerId"
-                name="customerId"
-                placeholder="Customer ID"
-                required
-                className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
-                value={formData.customerId}
-                onChange={handleChange}
-              />
+              <div className='relative'>
+                <input
+                  type="text"
+                  id="customerId"
+                  name="customerId"
+                  placeholder="Customer ID"
+                  required
+                  className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                  value={formData.customerId}
+                  onChange={handleChange}
+                />
+                <IoMdSettings
+                  className='absolute right-0 top-0 bottom-0 mt-2 mr-4 text-black cursor-pointer'
+                  onClick={generateCustomerId}
+                />
+              </div>
             </div>
 
             <div className="space-y-3">
@@ -191,26 +281,26 @@ const Customer = () => {
                   id="email"
                   name="email"
                   placeholder="Email"
-                  pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$"
                   className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
                   value={formData.email}
                   onChange={handleChange}
                 />
               </div>
 
+              <div>
+                <label htmlFor="phone" className="block text-lg">Phone</label>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  placeholder="Phone"
+                  className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                  value={formData.phone}
+                  onChange={handleChange}
+                />
+              </div>
+
               <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-4">
-                <div className="flex-1">
-                  <label htmlFor="phone" className="block text-lg">Telephone</label>
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    placeholder="Phone"
-                    className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
-                    value={formData.phone}
-                    onChange={handleChange}
-                  />
-                </div>
                 <div className="flex-1">
                   <label htmlFor="mobile" className="block text-lg">Mobile*</label>
                   <input
@@ -218,6 +308,8 @@ const Customer = () => {
                     id="mobile"
                     name="mobile"
                     placeholder="Mobile"
+                    pattern="[0-9]{10}" // 10-digit phone number pattern (including country code)
+                    title="Please enter a 12-digit phone number with country code"
                     className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
                     value={formData.mobile}
                     onChange={handleChange}
@@ -226,21 +318,146 @@ const Customer = () => {
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <label htmlFor="paymentTerms" className="block text-lg">Payment Terms</label>
-                <select id="paymentTerms" name="paymentTerms" className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none" value={formData.paymentTerms} onChange={handleChange}>
-                  <option value="Due on Receipt">Due on Receipt</option>
-                  <option value="Net15">Net15</option>
-                  <option value="Net30">Net30</option>
-                  <option value="Net45">Net45</option>
-                  <option value="Net60">Net60</option>
-                  <option value="Due end of the month">Due end of the month</option>
-                  <option value="Due end of next month">Due end of next month</option>
-                </select>
-              </div>
-              <button type="submit" className='text-center w-full bg-blue-500 hover:bg-blue-700 p-2 text-white rounded-sm transition ease-in-out duration-300'>Add Customer</button>
+              <div className="space-y-1">
+              <label htmlFor="paymentTerms" className="block text-lg">Payment Terms</label>
+              <select id="paymentTerms" name="paymentTerms" className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none" value={formData.paymentTerms} onChange={handleChange}>
+                <option value="">Select Payment Term</option>
+                {existingFields.map((field, index) => (
+                  <option key={index} value={field}>{field}</option>
+                ))}
+              </select>
             </div>
 
+              <div>
+                <h1 className='text-center text-2xl mb-4'>Customer Address</h1>
+                <div className="space-y-4">
+                  <div>
+                    <label htmlFor="billingAttention" className="block text-lg">Billing Address</label>
+                    <input
+                      type="text"
+                      id="billingAttention"
+                      name="billingAttention"
+                      placeholder="Attention"
+                      className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                      value={formData.billingAttention}
+                      onChange={handleChange}
+                    />
+                    <input
+                      type="text"
+                      id="billingStreet1"
+                      name="billingStreet1"
+                      placeholder="Street 1"
+                      className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                      value={formData.billingStreet1}
+                      onChange={handleChange}
+                    />
+                    <input
+                      type="text"
+                      id="billingStreet2"
+                      name="billingStreet2"
+                      placeholder="Street 2"
+                      className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                      value={formData.billingStreet2}
+                      onChange={handleChange}
+                    />
+                    <input
+                      type="text"
+                      id="billingCity"
+                      name="billingCity"
+                      placeholder="City"
+                      className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                      value={formData.billingCity}
+                      onChange={handleChange}
+                    />
+                    <input
+                      type="text"
+                      id="billingState"
+                      name="billingState"
+                      placeholder="State"
+                      className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                      value={formData.billingState}
+                      onChange={handleChange}
+                    />
+                    <input
+                      type="text"
+                      id="billingZipCode"
+                      name="billingZipCode"
+                      placeholder="Zip Code"
+                      className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                      value={formData.billingZipCode}
+                      onChange={handleChange}
+                      pattern="^\d{6}$"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="shippingAttention" className="text-lg flex items-center justify-between">
+                      <span>Shipping Address</span>
+                      <button type="button" className="text-center text-blue-500 hover:text-blue-600 transition ease-in-out duration-300" onClick={copyBillingAddress}>
+                        Copy Billing Address
+                      </button>
+                    </label>
+                    <input
+                      type="text"
+                      id="shippingAttention"
+                      name="shippingAttention"
+                      placeholder="Attention"
+                      className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                      value={formData.shippingAttention}
+                      onChange={handleChange}
+                    />
+                    <input
+                      type="text"
+                      id="shippingStreet1"
+                      name="shippingStreet1"
+                      placeholder="Street 1"
+                      className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                      value={formData.shippingStreet1}
+                      onChange={handleChange}
+                    />
+                    <input
+                      type="text"
+                      id="shippingStreet2"
+                      name="shippingStreet2"
+                      placeholder="Street 2"
+                      className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                      value={formData.shippingStreet2}
+                      onChange={handleChange}
+                    />
+                    <input
+                      type="text"
+                      id="shippingCity"
+                      name="shippingCity"
+                      placeholder="City"
+                      className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                      value={formData.shippingCity}
+                      onChange={handleChange}
+                    />
+                    <input
+                      type="text"
+                      id="shippingState"
+                      name="shippingState"
+                      placeholder="State"
+                      className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                      value={formData.shippingState}
+                      onChange={handleChange}
+                    />
+                    <input
+                      type="text"
+                      id="shippingZipCode"
+                      name="shippingZipCode"
+                      placeholder="Zip Code"
+                      className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
+                      value={formData.shippingZipCode}
+                      onChange={handleChange}
+                      pattern="^\d{6}$"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" className='text-center w-full bg-blue-500 hover:bg-blue-700 p-2 text-white rounded-sm transition ease-in-out duration-300'>Add Customer</button>
+            </div>
           </div>
         </form>
       </div>
