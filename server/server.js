@@ -5,6 +5,7 @@ const bodyParser = require("body-parser");
 const Settings = require("./Models/Settings"); // Import the Settings model
 const Customer = require("./Models/Customer");
 const Item = require("./Models/Items");
+const Salesorder = require("./Models/Sales");
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -187,6 +188,16 @@ app.delete("/api/settings/delete/:id", async (req, res) => {
     res.json(updatedSettings);
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+});
+
+app.post("/api/sales", async (req, res) => {
+  const sales = new Salesorder(req.body);
+  try {
+    await sales.save();
+    res.status(201).send(sales);
+  } catch (error) {
+    res.status(400).send(error);
   }
 });
 

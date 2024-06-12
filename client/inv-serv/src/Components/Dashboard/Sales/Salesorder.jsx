@@ -1,15 +1,16 @@
 import React, { useRef, useState, useEffect } from 'react';
 import LoadingBar from 'react-top-loading-bar';
 import Nav from '../Nav';
-import { FiPlus } from 'react-icons/fi';
+import { FiTrash2, FiPlus } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { IoMdSettings } from "react-icons/io";
 import { MdShoppingCart } from "react-icons/md";
+import { FaBarcode } from "react-icons/fa";
+import { ToastContainer, toast } from 'react-toastify';
 
 const Salesorder = () => {
   const loadingBarRef = useRef(null);
   const [loadingComplete, setLoadingComplete] = useState(false);
-
   const [formData, setFormData] = useState({
     customerName: '',
     salesOrderRef: '',
@@ -18,8 +19,7 @@ const Salesorder = () => {
     paymentTerms: '',
     deliveryMethod: '',
     salesPerson: '',
-    itemName: '',
-    itemSKU: ''
+    items: []
   });
 
   useEffect(() => {
@@ -51,14 +51,65 @@ const Salesorder = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Form submitted:', formData);
+    try {
+      const response = await fetch('http://localhost:5000/api/sales', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      toast.success('Sales order created successfully!');
+      console.log('Form submitted:', formData);
+      // Optionally, you can redirect or show a success message here
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      // Handle error state or show error message
+    }
+  };
+
+  const handleItemChange = (index, fieldName, value) => {
+    const updatedItems = [...formData.items];
+    updatedItems[index] = {
+      ...updatedItems[index],
+      [fieldName]: value
+    };
+
+    setFormData({
+      ...formData,
+      items: updatedItems
+    });
+  };
+
+  const addItemInput = () => {
+    setFormData({
+      ...formData,
+      items: [
+        ...formData.items,
+        { itemName: '', quantity: 1 }
+      ]
+    });
+  };
+
+  const removeItemInput = (index) => {
+    const updatedItems = [...formData.items];
+    updatedItems.splice(index, 1);
+
+    setFormData({
+      ...formData,
+      items: updatedItems
+    });
   };
 
   return (
     <>
       <LoadingBar color="#f11946" ref={loadingBarRef} />
+      <ToastContainer />
       <Nav />
       <div className="p-8 bg-slate-300">
         <h1 className="text-3xl mb-4 text-center font-mono">Sales Order</h1>
@@ -162,26 +213,36 @@ const Salesorder = () => {
               required
             />
           </div>
-          
-          <div>
-            <h1 className='text-center text-2xl font-mono'>Enter Item Details</h1>
-            <div className="mb-4">
-              <label className="block text-gray-700">Add items*</label>
+          <h1 className="text-center text-2xl font-mono mb-4">Items List</h1>
+          <div className='flex justify-end mb-4'>
+            <button type="button" onClick={addItemInput} className="flex items-center gap-2 px-4 py-2 rounded-md bg-blue-500 text-white hover:bg-blue-700 transition ease-in-out duration-500">
+              Add Item <FiPlus className="text-xl" />
+            </button>
+          </div>
+          {formData.items.map((item, index) => (
+            <div key={index} className="mb-4 flex items-center">
               <input
                 type="text"
-                name="itemName"
-                value={formData.itemName}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
-                placeholder="Search Item by Name or SKU"
+                value={item.itemName}
+                onChange={(e) => handleItemChange(index, 'itemName', e.target.value)}
+                className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 mr-2"
+                placeholder={`Item Name ${index + 1}`}
                 required
               />
+              <input
+                type="number"
+                value={item.quantity}
+                onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
+                className="w-20 px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 mr-2"
+                placeholder="Quantity"
+                required
+              />
+              <FiTrash2 className="mr-2 text-red-600 cursor-pointer text-xl" onClick={() => removeItemInput(index)} />
+              <FaBarcode className="text-black cursor-pointer text-xl" /> {/* Added barcode scanner icon */}
             </div>
-          </div>
-
-          <button type="submit" className="bg-blue-500 flex justify-center items-center gap-2 text-white px-4 py-2 rounded-lg w-full">
-            Create Sales Order
-            <MdShoppingCart className='text-xl' />
+          ))}
+          <button type="submit" className="bg-blue-500 flex justify-center items-center gap-2 text-white px-4 py-2 rounded-lg w-full mt-4">
+            Create Sales Order <MdShoppingCart className='text-xl' />
           </button>
         </form>
       </div>
@@ -190,3 +251,4 @@ const Salesorder = () => {
 };
 
 export default Salesorder;
+
