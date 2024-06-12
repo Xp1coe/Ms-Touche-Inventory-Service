@@ -10,20 +10,6 @@ const Salesorder = () => {
   const loadingBarRef = useRef(null);
   const [loadingComplete, setLoadingComplete] = useState(false);
 
-  useEffect(() => {
-    if (loadingComplete) {
-      loadingBarRef.current && loadingBarRef.current.complete();
-    }
-  }, [loadingComplete]);
-
-  // Example usage: start loading when the component mounts
-  useEffect(() => {
-    loadingBarRef.current && loadingBarRef.current.continuousStart();
-    setTimeout(() => {
-      setLoadingComplete(true);
-    }, 2000); // Complete the loading bar after 2 seconds
-  }, []);
-
   const [formData, setFormData] = useState({
     customerName: '',
     salesOrderRef: '',
@@ -32,7 +18,22 @@ const Salesorder = () => {
     paymentTerms: '',
     deliveryMethod: '',
     salesPerson: '',
+    itemName: '',
+    itemSKU: ''
   });
+
+  useEffect(() => {
+    if (loadingComplete) {
+      loadingBarRef.current && loadingBarRef.current.complete();
+    }
+  }, [loadingComplete]);
+
+  useEffect(() => {
+    loadingBarRef.current && loadingBarRef.current.continuousStart();
+    setTimeout(() => {
+      setLoadingComplete(true);
+    }, 2000);
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -52,7 +53,6 @@ const Salesorder = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Handle form submission logic here
     console.log('Form submitted:', formData);
   };
 
@@ -128,7 +128,8 @@ const Salesorder = () => {
               className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
               required
             >
-              <option value="Due on Reciept">Select payment terms</option>
+              <option value="">Select payment terms</option>
+              <option value="Due on Receipt">Due on Receipt</option>
               <option value="Net 30">Net 30</option>
               <option value="Net 60">Net 60</option>
               <option value="Net 90">Net 90</option>
@@ -161,9 +162,26 @@ const Salesorder = () => {
               required
             />
           </div>
+          
+          <div>
+            <h1 className='text-center text-2xl font-mono'>Enter Item Details</h1>
+            <div className="mb-4">
+              <label className="block text-gray-700">Add items*</label>
+              <input
+                type="text"
+                name="itemName"
+                value={formData.itemName}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
+                placeholder="Search Item by Name or SKU"
+                required
+              />
+            </div>
+          </div>
+
           <button type="submit" className="bg-blue-500 flex justify-center items-center gap-2 text-white px-4 py-2 rounded-lg w-full">
-            Add items
-            <MdShoppingCart className='text-xl'/>
+            Create Sales Order
+            <MdShoppingCart className='text-xl' />
           </button>
         </form>
       </div>
