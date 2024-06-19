@@ -36,6 +36,7 @@ const Nav = () => {
                             <Link to="/contact" className="text-white block mb-4">Delivery Challans</Link>
                             <Link to="/contact" className="text-white block mb-4">Invoices</Link>
                             <Link to="/contact" className="text-white block mb-4">Bills</Link>
+                            <Link to="/vendordata" className="text-white block mb-4">Vendors</Link>
                             <Link to="/settings" className="text-white block mb-4">Settings</Link>
                         </div>
                     </div>
