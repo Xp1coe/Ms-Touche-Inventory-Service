@@ -10,6 +10,9 @@ import InventoryData from "./Components/Dashboard/Items/Inventory";
 import ItemDetail from "./Components/Dashboard/Items/ItemDetail";
 import Settings from "./Components/Settings/Settings";
 import Salesorder from "./Components/Dashboard/Sales/Salesorder";
+import SalesData from "./Components/Dashboard/Sales/SalesData";
+import SalesDetails from "./Components/Dashboard/Sales/SalesDetails";
+import PurchaseOrder from "./Components/Dashboard/Purchase/PurchaseOrder";
 
 function App() {
   return (
@@ -25,6 +28,9 @@ function App() {
         <Route path="/itemdetail/:id" element={<ItemDetail/>}/>
         <Route path="/settings" element={<Settings/>}/>
         <Route path="/salesorder" element={<Salesorder/>} />
+        <Route path="/salesdata" element={<SalesData/>}/>
+        <Route path="/salesdetail/:id" element={<SalesDetails/>}/>
+        <Route path="/purchaseorder" element={<PurchaseOrder/>}/>
       </Routes>
     </>
   );

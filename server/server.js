@@ -52,6 +52,19 @@ app.get("/api/customers/:id", async (req, res) => {
   }
 });
 
+// Endpoint to get customers, with optional query parameter for searching by name
+app.get("/api/customers", async (req, res) => {
+  const query = req.query.query;
+  try {
+    const customers = query
+      ? await Customer.find({ name: { $regex: query, $options: "i" } })
+      : await Customer.find();
+    res.status(200).json(customers);
+  } catch (error) {
+    res.status(500).send(error);
+  }
+});
+
 // New PUT endpoint for updating a customer
 app.put("/api/customers/:id", async (req, res) => {
   try {
@@ -198,6 +211,30 @@ app.post("/api/sales", async (req, res) => {
     res.status(201).send(sales);
   } catch (error) {
     res.status(400).send(error);
+  }
+});
+
+app.get('/api/sales', async (req, res) => {
+  try {
+    const sales = await Salesorder.find();
+    res.status(200).json(sales);
+  } catch (error) {
+    console.error('Error fetching sales data:', error);
+    res.status(500).send(error.message); // Send error message as response
+  }
+});
+
+app.get('/api/sales/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const salesOrder = await Salesorder.findById(id);
+    if (!salesOrder) {
+      return res.status(404).json({ error: 'Sales order not found' });
+    }
+    res.json(salesOrder);
+  } catch (error) {
+    console.error('Error fetching sales order:', error);
+    res.status(500).json({ error: error.message });
   }
 });
 

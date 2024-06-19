@@ -154,13 +154,16 @@ const Dashboard = () => {
                                         <IoCart className="h-6 w-6 text-white" />
                                     </div>
                                 </div>
-                            </Link>
+                            </Link> 
+                            <Link to="/purchaseorder">
                             <div className="flex items-center">
                                 <span className="mr-2">Purchase Order</span>
                                 <div className="w-12 h-12 bg-yellow-500 rounded-full flex items-center justify-center">
                                     <BsFillBagCheckFill className="h-6 w-6 text-white" />
                                 </div>
                             </div>
+                            </Link>
+                            
                             <div className="flex items-center">
                                 <span className="mr-2">Invoice</span>
                                 <div className="w-12 h-12 bg-sky-500 rounded-full flex items-center justify-center">
