@@ -6,6 +6,7 @@ const Settings = require("./Models/Settings"); // Import the Settings model
 const Customer = require("./Models/Customer");
 const Item = require("./Models/Items");
 const Salesorder = require("./Models/Sales");
+const Vendor = require("./Models/Vendor");
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -235,6 +236,18 @@ app.get('/api/sales/:id', async (req, res) => {
   } catch (error) {
     console.error('Error fetching sales order:', error);
     res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/vendors', async (req, res) => {
+  const newVendor = new Vendor(req.body);
+
+  try {
+    const savedVendor = await newVendor.save();
+    res.status(201).json(savedVendor);
+  } catch (error) {
+    console.error('Error saving vendor:', error); // Log the error for debugging
+    res.status(400).json({ message: error.message });
   }
 });
 

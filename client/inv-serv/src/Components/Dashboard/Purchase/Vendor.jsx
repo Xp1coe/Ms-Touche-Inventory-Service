@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Nav from '../Nav';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const Vendor = () => {
-    const [formData, setFormData] = useState({
+    const initialFormData = useMemo(() => ({
         salutation: '',
         firstName: '',
         lastName: '',
@@ -15,10 +17,13 @@ const Vendor = () => {
         billingAddress: '',
         shippingAddress: '',
         copyBillingAddress: false,
-    });
+    }), []);
+
+    const [formData, setFormData] = useState(initialFormData);
+    const [formReset, setFormReset] = useState(false);
 
     useEffect(() => {
-        setFormData((prevState) => ({
+        setFormData(prevState => ({
             ...prevState,
             vendorDisplayName: `${prevState.firstName} ${prevState.lastName}`.trim(),
         }));
@@ -26,7 +31,7 @@ const Vendor = () => {
 
     useEffect(() => {
         if (formData.copyBillingAddress) {
-            setFormData((prevState) => ({
+            setFormData(prevState => ({
                 ...prevState,
                 shippingAddress: prevState.billingAddress,
             }));
@@ -35,7 +40,7 @@ const Vendor = () => {
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
-        setFormData((prevState) => ({
+        setFormData(prevState => ({
             ...prevState,
             [name]: type === 'checkbox' ? checked : value,
         }));
@@ -54,11 +59,23 @@ const Vendor = () => {
             if (!response.ok) {
                 throw new Error('Network response was not ok');
             }
+            toast.success('Vendor information submitted successfully!');
             console.log('Form submitted:', formData);
+
+            // Reset the form after successful submission
+            setFormReset(true);
         } catch (error) {
+            toast.error('Error submitting form');
             console.error('Error submitting form:', error);
         }
     };
+
+    useEffect(() => {
+        if (formReset) {
+            setFormData(initialFormData); // Reset form data to initial values
+            setFormReset(false); // Reset the form reset state
+        }
+    }, [formReset, initialFormData]);
 
     return (
         <>
@@ -125,7 +142,6 @@ const Vendor = () => {
                             onChange={handleChange}
                             className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
                             placeholder="Vendor display name"
-                            readOnly
                         />
                     </div>
                     <div className="mb-4">
@@ -206,13 +222,13 @@ const Vendor = () => {
                             onChange={handleChange}
                             className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
                             placeholder="Enter shipping address"
-                            readOnly={formData.copyBillingAddress}
                         />
                     </div>
                     <button type="submit" className="bg-blue-500 flex justify-center items-center gap-2 text-white px-4 py-2 rounded-lg w-full mt-4">
                         Save Vendor
                     </button>
                 </form>
+                <ToastContainer />
             </div>
         </>
     );
