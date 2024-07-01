@@ -3,6 +3,7 @@ import Nav from "../Nav";
 import { FaBarcode } from "react-icons/fa";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import QrScanner from 'react-qr-scanner';
 
 function AddItemForm() {
   const [formData, setFormData] = useState({
@@ -13,9 +14,10 @@ function AddItemForm() {
     unit: "",
     sellingPrice: "",
     stock: "",
-    category: "", // Added category field
+    category: "",
     image: null,
   });
+  const [showScanner, setShowScanner] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -30,6 +32,22 @@ function AddItemForm() {
       ...formData,
       image: URL.createObjectURL(e.target.files[0])
     });
+  };
+
+  const handleScan = (data) => {
+    if (data) {
+      setFormData({
+        ...formData,
+        sku: data
+      });
+      setShowScanner(false); // Close scanner after successful scan
+      toast.success('QR code scanned successfully');
+    }
+  };
+
+  const handleError = (err) => {
+    console.error(err);
+    toast.error('Failed to scan QR code');
   };
 
   const handleSubmit = async (e) => {
@@ -60,7 +78,7 @@ function AddItemForm() {
       toast.success('Item added successfully'); // Show toast notification
     } catch (error) {
       console.error('Error adding item:', error);
-      alert('Failed to add item. Please try again later.');
+      toast.error('Failed to add item. Please try again later.');
     }
   };
 
@@ -155,11 +173,23 @@ function AddItemForm() {
                 <button
                   type="button"
                   className="flex items-center bg-white p-2 hover:border hover:border-blue-500 "
+                  onClick={() => setShowScanner(!showScanner)}
                 >
                   <FaBarcode className="mr-2 text-xl text-center" />
                 </button>
               </div>
             </div>
+
+            {showScanner && (
+              <div className="mt-4">
+                <QrScanner
+                  delay={300}
+                  onError={handleError}
+                  onScan={handleScan}
+                  style={{ width: '100%' }}
+                />
+              </div>
+            )}
 
             <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-4">
               <div className="flex-1">
