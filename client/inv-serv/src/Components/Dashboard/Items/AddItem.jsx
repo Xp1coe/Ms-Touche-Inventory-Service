@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Nav from "../Nav";
-import { FaBarcode } from "react-icons/fa";
+import { BsQrCodeScan } from "react-icons/bs";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import QrScanner from 'react-qr-scanner';
@@ -175,19 +175,24 @@ function AddItemForm() {
                   className="flex items-center bg-white p-2 hover:border hover:border-blue-500 "
                   onClick={() => setShowScanner(!showScanner)}
                 >
-                  <FaBarcode className="mr-2 text-xl text-center" />
+                  <BsQrCodeScan className="mr-2 text-xl text-center" />
                 </button>
               </div>
             </div>
 
             {showScanner && (
-              <div className="mt-4">
+              <div className="mt-4 relative">
                 <QrScanner
                   delay={300}
                   onError={handleError}
                   onScan={handleScan}
                   style={{ width: '100%' }}
                 />
+                <div className="absolute top-0 left-0 w-full h-full border border-red-500">
+                  <div className="relative w-full h-full">
+                    <div className="absolute w-full h-1 bg-red-500 animate-scan-line"></div>
+                  </div>
+                </div>
               </div>
             )}
 
