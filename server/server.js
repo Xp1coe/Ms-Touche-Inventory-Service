@@ -22,7 +22,11 @@ mongoose
   .then(() => console.log("MongoDB connected"))
   .catch((err) => console.log(err));
 
-app.post("/api/customers", async (req, res) => {
+
+//***************Routes for Customers*********************** */ 
+
+
+app.post("/api/customers", async (req, res) => {      //Creating customer   
   const customer = new Customer(req.body);
   try {
     await customer.save();
@@ -32,7 +36,7 @@ app.post("/api/customers", async (req, res) => {
   }
 });
 
-app.get("/api/customers", async (req, res) => {
+app.get("/api/customers", async (req, res) => {         //Read Customers  {fetching customer data}
   try {
     const customers = await Customer.find();
     res.status(200).json(customers);
@@ -41,7 +45,7 @@ app.get("/api/customers", async (req, res) => {
   }
 });
 
-app.get("/api/customers/:id", async (req, res) => {
+app.get("/api/customers/:id", async (req, res) => {           // Read customer whole data by ID
   try {
     const customer = await Customer.findById(req.params.id);
     if (!customer) {
@@ -53,9 +57,9 @@ app.get("/api/customers/:id", async (req, res) => {
   }
 });
 
-// Endpoint to get customers, with optional query parameter for searching by name
-app.get("/api/customers", async (req, res) => {
-  const query = req.query.query;
+// Endpoint to get customers, with optional query parameter for searching by name in sales order.
+app.get("/api/customers", async (req, res) => {     
+  const query = req.query.query;      
   try {
     const customers = query
       ? await Customer.find({ name: { $regex: query, $options: "i" } })
@@ -67,7 +71,7 @@ app.get("/api/customers", async (req, res) => {
 });
 
 // New PUT endpoint for updating a customer
-app.put("/api/customers/:id", async (req, res) => {
+app.put("/api/customers/:id", async (req, res) => {           //Editing details by ID of customer
   try {
     const customer = await Customer.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
@@ -82,7 +86,7 @@ app.put("/api/customers/:id", async (req, res) => {
   }
 });
 
-app.delete("/api/customers/:id", async (req, res) => {
+app.delete("/api/customers/:id", async (req, res) => {    //Deleting Customer Details
   try {
     const result = await Customer.findByIdAndDelete(req.params.id);
     if (!result) {
@@ -94,7 +98,9 @@ app.delete("/api/customers/:id", async (req, res) => {
   }
 });
 
-app.post("/api/items", async (req, res) => {
+//***************Routes for Items*********************** */ 
+
+app.post("/api/items", async (req, res) => {    // Adding ITems
   const item = new Item(req.body);
   try {
     await item.save();
@@ -104,7 +110,7 @@ app.post("/api/items", async (req, res) => {
   }
 });
 
-app.get("/api/items", async (req, res) => {
+app.get("/api/items", async (req, res) => {   //Fetching inventory
   try {
     const items = await Item.find();
     res.status(200).json(items);
@@ -113,7 +119,7 @@ app.get("/api/items", async (req, res) => {
   }
 });
 
-app.get("/api/items/:id", async (req, res) => {
+app.get("/api/items/:id", async (req, res) => {         //Fetching items by id
   try {
     const item = await Item.findById(req.params.id);
     if (!item) {
@@ -126,7 +132,7 @@ app.get("/api/items/:id", async (req, res) => {
 });
 
 // New PUT endpoint for updating an item
-app.put("/api/items/:id", async (req, res) => {
+app.put("/api/items/:id", async (req, res) => {           // update item using edit info
   try {
     const item = await Item.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
@@ -141,7 +147,7 @@ app.put("/api/items/:id", async (req, res) => {
   }
 });
 
-app.delete("/api/items/:id", async (req, res) => {
+app.delete("/api/items/:id", async (req, res) => {    
   try {
     const result = await Item.findByIdAndDelete(req.params.id);
     if (!result) {
@@ -153,7 +159,7 @@ app.delete("/api/items/:id", async (req, res) => {
   }
 });
 
-app.get("/api/items/:id", async (req, res) => {
+app.get("/api/items/:id", async (req, res) => {       // Get available stock in inventory over dashboard
   try {
     const item = await Item.findById(req.params.id);
     if (!item) {
@@ -165,7 +171,10 @@ app.get("/api/items/:id", async (req, res) => {
   }
 });
 
-app.post("/api/settings", async (req, res) => {
+
+//***************************Settings Routes************************ */
+
+app.post("/api/settings", async (req, res) => {     //push data in db of settings
   try {
     const settings = req.body;
     const updatedSettings = await Settings.findOneAndUpdate({}, settings, {
@@ -178,7 +187,7 @@ app.post("/api/settings", async (req, res) => {
   }
 });
 
-app.get("/api/settings", async (req, res) => {
+app.get("/api/settings", async (req, res) => {      //Fetch data of settings in customer(Payment Terms!)
   try {
     const settings = await Settings.findOne(); // Assuming there is only one settings document
     if (!settings) {
@@ -190,7 +199,7 @@ app.get("/api/settings", async (req, res) => {
   }
 });
 
-app.delete("/api/settings/delete/:id", async (req, res) => {
+app.delete("/api/settings/delete/:id", async (req, res) => {  //Deletes one of settings 
   try {
     const settings = await Settings.findOne();
     if (!settings) {
@@ -205,7 +214,9 @@ app.delete("/api/settings/delete/:id", async (req, res) => {
   }
 });
 
-app.post("/api/sales", async (req, res) => {
+
+//***************************Sales Routes************************** */
+app.post("/api/sales", async (req, res) => {       //Push sales order data in db
   const sales = new Salesorder(req.body);
   try {
     await sales.save();
@@ -215,7 +226,7 @@ app.post("/api/sales", async (req, res) => {
   }
 });
 
-app.get('/api/sales', async (req, res) => {
+app.get('/api/sales', async (req, res) => {     //Fetching the sales orders
   try {
     const sales = await Salesorder.find();
     res.status(200).json(sales);
@@ -225,7 +236,7 @@ app.get('/api/sales', async (req, res) => {
   }
 });
 
-app.get('/api/sales/:id', async (req, res) => {
+app.get('/api/sales/:id', async (req, res) => {   //Fetching sales orders by id
   try {
     const { id } = req.params;
     const salesOrder = await Salesorder.findById(id);
@@ -239,9 +250,9 @@ app.get('/api/sales/:id', async (req, res) => {
   }
 });
 
-app.post('/api/vendors', async (req, res) => {
+//***********************Vendors Routes****************** */
+app.post('/api/vendors', async (req, res) => {    //Errors!!
   const newVendor = new Vendor(req.body);
-
   try {
     const savedVendor = await newVendor.save();
     res.status(201).json(savedVendor);
@@ -254,6 +265,7 @@ app.post('/api/vendors', async (req, res) => {
 const start = ()=>{
   try {
     app.listen(port, () => {
+      
       console.log(`Server is running on port: ${port}`);
     });
   } catch (error) {
