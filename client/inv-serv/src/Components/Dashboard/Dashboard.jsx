@@ -164,12 +164,15 @@ const Dashboard = () => {
                             </div>
                             </Link>
                             
+                            <Link to='/invoice'>
                             <div className="flex items-center">
                                 <span className="mr-2">Invoice</span>
                                 <div className="w-12 h-12 bg-sky-500 rounded-full flex items-center justify-center">
                                     <FaFileInvoiceDollar className="h-6 w-6 text-white" />
                                 </div>
                             </div>
+                            </Link>
+                            
                             <div className="flex items-center">
                                 <span className="mr-2">Bill</span>
                                 <div className="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center">
