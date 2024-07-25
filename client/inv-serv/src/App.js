@@ -15,6 +15,7 @@ import SalesDetails from "./Components/Dashboard/Sales/SalesDetails";
 import PurchaseOrder from "./Components/Dashboard/Purchase/PurchaseOrder";
 import Vendor from "./Components/Dashboard/Purchase/Vendor";
 import Invoice from "./Components/Dashboard/Invoice/Invoice";
+import Vendorbase from "./Components/Dashboard/Purchase/Vendorbase";
 
 function App() {
   return (
@@ -35,6 +36,7 @@ function App() {
         <Route path="/purchaseorder" element={<PurchaseOrder/>}/>
         <Route path="/vendor" element={<Vendor/>}/>
         <Route path="/invoice" element={<Invoice/>}/>
+        <Route path="/vendorbase" element={<Vendorbase/>}/>
       </Routes>
     </>
   );
