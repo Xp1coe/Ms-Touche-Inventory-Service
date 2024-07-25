@@ -3,6 +3,8 @@ const router = express.Router();
 const {addSalesData,getSalesOrders,getSalesOrdersById} = require('../Controllers/SalesController');
 
 
-router.route("/").post(addSalesData);
-router.route('/').get(getSalesOrders);
-router.route('/:id').get(getSalesOrdersById);
+router.route("/api/sales").post(addSalesData);
+router.route('/api/sales').get(getSalesOrders);
+router.route('/api/sales/:id').get(getSalesOrdersById);
+
+module.exports = router;

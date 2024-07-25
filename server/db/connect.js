@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-
+// const uri = require
 const connectDB = (uri)=>{
 
     mongoose
@@ -11,3 +11,5 @@ const connectDB = (uri)=>{
         console.log(err);
     })
 }
+
+module.exports = connectDB;
