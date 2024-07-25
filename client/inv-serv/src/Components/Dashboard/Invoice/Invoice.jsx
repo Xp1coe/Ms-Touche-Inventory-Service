@@ -113,7 +113,7 @@ const Invoice = () => {
               />
             </div>
             <button type='submit' className='bg-blue-500 text-white px-4 py-2 rounded'>
-              Create Invoice
+              Generate Invoice
             </button>
           </form>
           {invoiceNumber && (
