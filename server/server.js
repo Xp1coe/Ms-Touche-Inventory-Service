@@ -18,6 +18,7 @@ const itemRoutes = require('./Routes/ItemRoutes');
 const salesRoutes = require('./Routes/SalesRoutes');
 const settingRoutes = require('./Routes/SettingsRoutes');
 const vendorRoutes = require('./Routes/VendorRoutes');
+const purchaseRoutes = require('./Routes/PurchaseRoutes');
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -32,6 +33,7 @@ app.use('/', itemRoutes);
 app.use('/', salesRoutes);
 app.use('/', settingRoutes);
 app.use('/', vendorRoutes);
+app.use('/', purchaseRoutes);
 
 
 
