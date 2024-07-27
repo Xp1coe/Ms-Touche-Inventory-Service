@@ -10,4 +10,14 @@ const createOrders = async (req,res) => {
     }
 };
 
-module.exports = {createOrders};
+const getOrders = async (req,res) =>{
+    try {
+        const orders = await PurchaseOrder.find();
+        res.status(200).json(orders);
+    } catch (error) {
+        console.error("Order details not found",error);
+        res.status(400).json({message: error.message});
+    }
+
+}
+module.exports = {createOrders , getOrders};
