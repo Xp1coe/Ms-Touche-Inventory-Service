@@ -11,7 +11,7 @@ const VendorDetail = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({});
+  const [formData, setFormData] = useState();
 
   useEffect(() => {
     const fetchVendorDetail = async (id) => {
