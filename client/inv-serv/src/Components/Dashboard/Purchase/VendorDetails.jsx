@@ -18,7 +18,8 @@ const VendorDetail = () => {
       try {
         const response = await fetch(`http://localhost:5000/api/vendors/${id}`);
         if (!response.ok) {
-          throw new Error('Vendor not found');
+          const errorText = await response.text();
+          throw new Error(`Failed to fetch vendor data: ${errorText}`);
         }
         const data = await response.json();
         setVendor(data);
@@ -55,8 +56,8 @@ const VendorDetail = () => {
         body: JSON.stringify(formData),
       });
       if (!response.ok) {
-        const errorResponse = await response.json();
-        throw new Error(`Failed to update vendor: ${response.status} ${errorResponse.message}`);
+        const errorResponse = await response.text();
+        throw new Error(`Failed to update vendor: ${errorResponse}`);
       }
       const updatedVendor = await response.json();
       setVendor(updatedVendor);
@@ -74,7 +75,8 @@ const VendorDetail = () => {
         method: 'DELETE',
       });
       if (!response.ok) {
-        throw new Error('Failed to delete vendor');
+        const errorResponse = await response.text();
+        throw new Error(`Failed to delete vendor: ${errorResponse}`);
       }
       toast.success('Vendor deleted successfully!');
       navigate('/vendordata');
