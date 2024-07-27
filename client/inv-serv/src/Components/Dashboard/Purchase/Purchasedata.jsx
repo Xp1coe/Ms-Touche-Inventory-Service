@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import Nav from '../Nav';
 import LoadingBar from 'react-top-loading-bar';
-import { FiSearch, FiFilter } from 'react-icons/fi';
+import { FiFilter, FiSearch } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 
 const Purchasedata = () => {
@@ -28,7 +28,10 @@ const Purchasedata = () => {
           throw new Error('Network response was not ok');
         }
         const data = await response.json();
-        setData(data);
+        setData(data.map((purchase) => ({
+          ...purchase,
+          formattedDate: formatDate(purchase.date)
+        })));
         setLoading(false);
         loadingBarRef.current.complete();
       } catch (error) {
@@ -96,7 +99,7 @@ const Purchasedata = () => {
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const year = date.getFullYear();
-    return `${day} ${month} ${year}`;
+    return `${day}-${month}-${year}`;
   };
 
   // Filter data initially and whenever filters change
@@ -108,8 +111,8 @@ const Purchasedata = () => {
       <div className='min-h-screen bg-slate-300'>
         <LoadingBar color="#f11946" ref={loadingBarRef} />
         <div className="max-w-4xl mx-auto p-8">
-          <div className="flex justify-center items-center mb-4">
-            <div className="relative w-full md:w-64">
+          <div className="flex justify-center items-center mb-4 space-x-4">
+            <div className="relative flex-grow max-w-md">
               <input
                 type="text"
                 placeholder="Search"
@@ -120,7 +123,7 @@ const Purchasedata = () => {
               <FiSearch className="absolute top-3 left-3 text-gray-400" />
             </div>
             <button
-              className="ml-4 p-2 border rounded-lg bg-gray-200 hover:bg-gray-300 relative"
+              className="p-2 border rounded-lg bg-gray-200 hover:bg-gray-300 relative"
               onClick={handleFilterToggle}
             >
               <FiFilter className="text-gray-600 text-xl" />
@@ -168,19 +171,17 @@ const Purchasedata = () => {
           ) : error ? (
             <p className="text-center text-red-500">{error}</p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
               {filteredData.length > 0 ? (
                 filteredData.map(purchase => (
-                  <div key={purchase._id} className="bg-white shadow-md rounded-lg p-4 mb-4 flex flex-col text-center">
-                    <h2 className="text-xl font-semibold mb-2">{purchase.vendorName}</h2>
-                    <p><strong>Purchase Order:</strong> {purchase.purchaseOrderRef}</p>
-                    <p><strong>Purchase Order Date:</strong> {formatDate(purchase.date)}</p>
-                    <div className="flex-grow"></div>
-                    <div className="flex justify-center mt-4">
-                      <Link
-                        to={`/purchasedetail/${purchase._id}`}
-                        className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-                      >
+                  <div key={purchase._id} className="bg-white shadow-md rounded-lg p-4 mb-4 relative">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <h2 className="text-xl font-semibold">{purchase.vendorName}</h2>
+                        <p className="text-gray-600">Purchase Order Ref: {purchase.purchaseOrderRef}</p>
+                        <p className="text-gray-600">Purchase Order Date: {purchase.formattedDate}</p>
+                      </div>
+                      <Link to={`/purchasedetail/${purchase._id}`} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
                         View Details
                       </Link>
                     </div>
