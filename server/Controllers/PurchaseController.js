@@ -10,7 +10,7 @@ const createOrders = async (req,res) => {
     }
 };
 
-const getOrders = async (req,res) =>{
+const getOrders = async (req,res) =>{       //Fetch complete purchase order details in 
     try {
         const orders = await PurchaseOrder.find();
         res.status(200).json(orders);

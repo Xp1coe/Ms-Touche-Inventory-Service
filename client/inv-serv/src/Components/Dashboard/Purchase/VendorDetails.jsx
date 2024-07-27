@@ -79,7 +79,7 @@ const VendorDetail = () => {
         throw new Error(`Failed to delete vendor: ${errorResponse}`);
       }
       toast.success('Vendor deleted successfully!');
-      navigate('/vendordata');
+      navigate('/vendorbase');
     } catch (error) {
       setError(error.message);
       toast.error('Failed to delete vendor.');
