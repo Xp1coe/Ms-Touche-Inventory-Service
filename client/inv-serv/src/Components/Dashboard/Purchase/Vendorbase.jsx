@@ -80,7 +80,7 @@ const Vendorbase = () => {
               Filter
             </button>
             {showFilterOptions && (
-              <div className="absolute top-10 right-0 bg-white border border-gray-300 rounded-lg shadow-lg p-4 mt-2">
+              <div className="absolute top-10 right-0 bg-white border border-gray-300 rounded-lg shadow-lg p-4 mt-2 z-10">
                 <div className="flex flex-wrap gap-4">
                   {['Category1', 'Category2', 'Category3'].map((category) => (
                     <label key={category} className="flex items-center">
@@ -106,6 +106,7 @@ const Vendorbase = () => {
             {filteredVendors.map((vendor) => (
               <div key={vendor._id} className="bg-white p-6 rounded-lg shadow-md flex flex-col items-center">
                 <h2 className="text-xl font-semibold mb-4">{vendor.vendorDisplayName}</h2>
+                <p className="mb-4 text-gray-500">{vendor.companyName}</p>
                 <Link to={`/vendordetail/${vendor._id}`} className="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition duration-300">
                   View Details
                 </Link>
