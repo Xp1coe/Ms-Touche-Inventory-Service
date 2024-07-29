@@ -76,8 +76,8 @@ const getItemDetailsInSalesOrder = async (req,res) => {
   const query = req.query.query;      
   try {
     const items = query
-      ? await Customer.find({ name: { $regex: query, $options: "i" } })
-      : await Customer.find();
+      ? await Item.find({ name: { $regex: query, $options: "i" } })
+      : await Item.find();
     res.status(200).json(items);
   } catch (error) {
     res.status(500).send(error);

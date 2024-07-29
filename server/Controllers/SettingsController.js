@@ -25,6 +25,18 @@ const getSettingsInCustomer = async (req, res) => {      //Fetch data of setting
     }
 }
 
+const getSettingsInSalesOrder = async (req, res) => {      //Fetch data of settings in customer(Payment Terms!)
+  try {
+    const settings = await Settings.findOne(); // Assuming there is only one settings document
+    if (!settings) {
+      return res.status(404).json({ message: "Settings not found" });
+    }
+    res.json(settings);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+}
+
 const deleteSettings = async (req, res) => {  //Deletes one of settings 
     try {
       const settings = await Settings.findOne();
@@ -40,4 +52,4 @@ const deleteSettings = async (req, res) => {  //Deletes one of settings
     }
 }
 
-module.exports = {addSettings,getSettingsInCustomer,deleteSettings};
+module.exports = {addSettings,getSettingsInCustomer,deleteSettings, getSettingsInSalesOrder};
