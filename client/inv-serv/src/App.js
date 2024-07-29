@@ -19,6 +19,7 @@ import Vendorbase from "./Components/Dashboard/Purchase/Vendorbase";
 import VendorDetails from "./Components/Dashboard/Purchase/VendorDetails";
 import Purchasedata from "./Components/Dashboard/Purchase/Purchasedata";
 import PurchaseDetail from "./Components/Dashboard/Purchase/PurchaseDetail";
+import SalesPerson from "./Components/Dashboard/Sales/SalesPerson";
 
 function App() {
   return (
@@ -43,6 +44,7 @@ function App() {
         <Route path="/vendordetail/:id" element={<VendorDetails/>}/>
         <Route path="/purchasedata" element={<Purchasedata/>}/>
         <Route path="/purchasedetail/:id" element={<PurchaseDetail/>}/>
+        <Route path="/salesperson" element={<SalesPerson/>}/>
       </Routes>
     </>
   );

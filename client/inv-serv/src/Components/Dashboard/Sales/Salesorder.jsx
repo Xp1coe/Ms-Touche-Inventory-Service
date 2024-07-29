@@ -306,18 +306,22 @@ const Salesorder = () => {
               <option value="Overnight">Overnight</option>
             </select>
           </div>
-          <div className="mb-4">
+          <div className="mb-4 relative">
             <label className="block text-gray-700">Sales Person*</label>
-            <input
-              type="text"
-              name="salesPerson"
-              value={formData.salesPerson}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
-              placeholder="Enter sales person"
-              required
-            />
-
+            <div className="relative">
+              <input
+                type="text"
+                name="salesPerson"
+                value={formData.salesPerson}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 pr-12"
+                placeholder="Enter sales person"
+                required
+              />
+              <Link to="/salesperson">
+                <FiPlus className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-black" />
+              </Link>
+            </div>
           </div>
           <h1 className="text-center text-2xl font-mono mb-4">Items List</h1>
           <div className='flex justify-end mb-4'>
@@ -370,6 +374,5 @@ const Salesorder = () => {
     </>
   );
 };
-
 
 export default Salesorder;
