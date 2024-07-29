@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Nav from '../Nav';
 import { ToastContainer, toast } from 'react-toastify';
 import { FiPlus } from 'react-icons/fi';
@@ -16,6 +16,8 @@ const SalesPerson = () => {
         role: '',
     });
 
+    const [existingFields, setExistingFields] = useState([]); //state to fetch payment terms
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData({
@@ -23,6 +25,31 @@ const SalesPerson = () => {
             [name]: value,
         });
     };
+
+    
+    useEffect(() => {
+        // Fetch existing payment terms when component mounts
+        fetchExistingPaymentTerms();
+      }, []);
+
+      
+    //To fetch existing payment terms from settings to sales person form
+    const fetchExistingPaymentTerms = async () => {
+        try {
+          const response = await fetch('http://localhost:5000/api/settings');
+          if (!response.ok) {
+            throw new Error('Failed to fetch existing payment terms');
+          }
+          const data = await response.json();
+          const existingFields = data.additionalFields || [];
+          // Optionally, you can log the existing payment terms
+          console.log('Existing Payment Terms:', existingFields);
+          // Set the existing payment terms to state
+          setExistingFields(existingFields);
+        } catch (error) {
+          console.error('Error fetching existing payment terms:', error.message);
+        }
+      };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -122,19 +149,18 @@ const SalesPerson = () => {
                         />
                     </div>
                     <div className="mb-4">
-                        <select
-                            name="paymentTerms"
-                            value={formData.paymentTerms}
-                            onChange={handleChange}
-                            className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
-                            required
-                        >
-                            <option value="">Select payment terms</option>
-                            <option value="Due on Receipt">Due on Receipt</option>
-                            <option value="Net 30">Net 30</option>
-                            <option value="Net 60">Net 60</option>
-                            <option value="Net 90">Net 90</option>
-                        </select>
+                    <select
+                        name="paymentTerms"
+                        value={formData.paymentTerms}
+                        onChange={handleChange}
+                        className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
+                        required
+                    >
+                    <option value="">Select Payment Term</option>
+                    {existingFields.map((field, index) => (
+                        <option key={index} value={field}>{field}</option>
+                    ))}
+                    </select>
                     </div>
                     <div className="mb-4">
                         <select
