@@ -22,7 +22,7 @@ const getVendor = async(req,res) => {         //Getting vendor info in vendors s
     }
 }
 
-const getVendorById = async (req,res) =>{
+const getVendorById = async (req,res) =>{       //Get individual vendor information 
   try {
     const getVendor = await Vendor.findById(req.params.id);
     if(!getVendor){
@@ -35,4 +35,34 @@ const getVendorById = async (req,res) =>{
   }
 }
 
-module.exports = {addVendor, getVendor, getVendorById};
+const updateVendor = async (req,res) =>{        //Updates individual vendor information
+
+  try {
+    const editVendor = await Vendor.findByIdAndUpdate(req.params.id, req.body, {
+      new:true,
+      runValidators: true
+    })
+    if(!editVendor){
+      return res.status(404).json({message: "Vendor not found"});
+    }
+    res.json(editVendor);
+  } catch (error) {
+    console.error("Error editing vendor information",error);
+    res.status(400).json({message: error.message});
+  }
+}
+
+const deleteVendor = async (req, res) => {    //Deletes individual vendor information
+  try {
+    const vendor = await Vendor.findByIdAndDelete(req.params.id);
+    if(!vendor){
+      return res.status(404).send("Vendor information not found!!");
+    }
+    res.send("Vendor Deleted Successfully!!");
+  } catch (error) {
+    console.error("Check network and retry!!",error);
+    res.status(404).json({ message: error.message});
+  }
+}
+
+module.exports = {addVendor, getVendor, getVendorById, updateVendor, deleteVendor};

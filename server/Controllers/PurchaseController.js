@@ -10,7 +10,7 @@ const createOrders = async (req,res) => {
     }
 };
 
-const getOrders = async (req,res) =>{
+const getOrders = async (req,res) =>{       //Fetch complete purchase order details in 
     try {
         const orders = await PurchaseOrder.find();
         res.status(200).json(orders);
@@ -18,6 +18,20 @@ const getOrders = async (req,res) =>{
         console.error("Order details not found",error);
         res.status(400).json({message: error.message});
     }
+}
+
+const getOrdersById = async(req,res) => {
+
+    try {
+        const getOrder = await PurchaseOrder.findById(req.params.id);
+        if(!getOrder){
+          res.status(400).json({message: "Orders information not found"});
+        }
+        res.json(getOrder);
+      } catch (error) {
+        console.error("Error fetching orders information",error);
+        res.status(400).json({message: error.message});
+      }
 
 }
-module.exports = {createOrders , getOrders};
+module.exports = {createOrders , getOrders, getOrdersById};

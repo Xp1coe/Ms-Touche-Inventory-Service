@@ -70,4 +70,18 @@ const getStockInfo = async (req, res) => {       // Get available stock in inven
     }
 }
 
-module.exports = {addItem,getItem,getItemById,updateItem,deleteItem,getStockInfo};
+//Implements item suggestion feature in sales order form
+
+const getItemDetailsInSalesOrder = async (req,res) => {   
+  const query = req.query.query;      
+  try {
+    const items = query
+      ? await Customer.find({ name: { $regex: query, $options: "i" } })
+      : await Customer.find();
+    res.status(200).json(items);
+  } catch (error) {
+    res.status(500).send(error);
+  }
+}
+
+module.exports = {addItem,getItem,getItemById,updateItem,deleteItem,getStockInfo, getItemDetailsInSalesOrder};

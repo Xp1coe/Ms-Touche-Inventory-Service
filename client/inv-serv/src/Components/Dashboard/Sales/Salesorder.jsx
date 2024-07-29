@@ -21,9 +21,13 @@ const Salesorder = () => {
     salesPerson: '',
     items: [{ itemName: '', quantity: 1 }]
   });
+
   const [customerSuggestions, setCustomerSuggestions] = useState([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [showNoSuggestionsMessage, setShowNoSuggestionsMessage] = useState(false); // State to control visibility of "No suggestions found" message
+  const [itemSuggestions, setItemSuggestions] = useState([]);
+  const [query, setQuery] = useState('');
+
 
   useEffect(() => {
     if (loadingComplete) {
@@ -31,12 +35,14 @@ const Salesorder = () => {
     }
   }, [loadingComplete]);
 
+
   useEffect(() => {
     loadingBarRef.current && loadingBarRef.current.continuousStart();
     setTimeout(() => {
       setLoadingComplete(true);
     }, 2000);
   }, []);
+
 
   const handleChange = async (e) => {
     const { name, value } = e.target;
@@ -55,6 +61,7 @@ const Salesorder = () => {
         }
         const data = await response.json();
         
+
         // Filter customer suggestions based on similarity to input value
         const filteredSuggestions = data.filter(customer => {
           const customerName = customer.customerDisplayName.toLowerCase();
@@ -105,6 +112,21 @@ const Salesorder = () => {
     }
   };
 
+  //  Item suggestions fetched from backend and updates suggestions state
+  const fetchItemSuggestions = async (query) => {
+    if (query.length < 2) {
+      setItemSuggestions([]);
+      return;
+    }
+    try {
+      const response = await fetch(`http://localhost:5000/api/items?q=${query}`);
+      const data = await response.json();
+      setItemSuggestions(data);
+    } catch (err) {
+      console.error('Error fetching item suggestions:', err);
+    }
+  };
+
   const handleItemChange = (index, fieldName, value) => {
     const updatedItems = [...formData.items];
     updatedItems[index] = {
@@ -116,7 +138,13 @@ const Salesorder = () => {
       ...formData,
       items: updatedItems
     });
+
+    if (fieldName === 'itemName') {
+      setQuery(value);
+      fetchItemSuggestions(value);
+    }
   };
+
 
   const addItemInput = () => {
     setFormData({
@@ -127,22 +155,22 @@ const Salesorder = () => {
       ]
     });
   };
-
+  
   const removeItemInput = (index) => {
     const updatedItems = [...formData.items];
     updatedItems.splice(index, 1);
-
+    
     setFormData({
       ...formData,
       items: updatedItems
     });
   };
-
+  
   const handleBarcodeScan = (index) => {
     // Handle barcode scan logic here
     console.log(`Barcode scanned for item index: ${index}`);
   };
-
+  
   const handleCustomerClick = (customerName) => {
     setFormData({
       ...formData,
@@ -153,6 +181,17 @@ const Salesorder = () => {
     setShowNoSuggestionsMessage(false); // Hide "No suggestions found" message
   };
 
+  const handleItemSuggestionClick = (index, item) => {
+    const updatedItems = [...formData.items];
+    updatedItems[index] = {
+      ...updatedItems[index],
+      itemName: item.name
+    };
+    setFormData({ ...formData, items: updatedItems });
+    setItemSuggestions([]);
+    setQuery('');
+  };
+  
   return (
     <>
       <LoadingBar color="#f11946" ref={loadingBarRef} />
@@ -249,7 +288,7 @@ const Salesorder = () => {
               <option value="Due on Receipt">Due on Receipt</option>
               <option value="Net 30">Net 30</option>
               <option value="Net 60">Net 60</option>
-              <option               value="Net 90">Net 90</option>
+              <option value="Net 90">Net 90</option>
             </select>
           </div>
           <div className="mb-4">
@@ -278,6 +317,7 @@ const Salesorder = () => {
               placeholder="Enter sales person"
               required
             />
+
           </div>
           <h1 className="text-center text-2xl font-mono mb-4">Items List</h1>
           <div className='flex justify-end mb-4'>
@@ -287,14 +327,29 @@ const Salesorder = () => {
           </div>
           {formData.items.map((item, index) => (
             <div key={index} className="mb-4 flex items-center">
-              <input
-                type="text"
-                value={item.itemName}
-                onChange={(e) => handleItemChange(index, 'itemName', e.target.value)}
-                className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 mr-2"
-                placeholder={`Item Name ${index + 1}`}
-                required
-              />
+              <div className="relative w-full">
+                <input
+                  type="text"
+                  value={item.itemName}
+                  onChange={(e) => handleItemChange(index, 'itemName', e.target.value)}
+                  className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 mr-2"
+                  placeholder={`Item Name ${index + 1}`}
+                  required
+                />
+                {itemSuggestions.length > 0 && query && (
+                  <ul className="absolute bg-white border border-gray-300 rounded-md mt-1 max-h-40 overflow-auto w-full z-10">
+                    {itemSuggestions.map((suggestion) => (
+                      <li
+                        key={suggestion._id}
+                        onClick={() => handleItemSuggestionClick(index, suggestion)}
+                        className="px-4 py-2 hover:bg-blue-500 hover:text-white cursor-pointer"
+                      >
+                        {suggestion.name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
               <input
                 type="number"
                 value={item.quantity}
@@ -316,5 +371,5 @@ const Salesorder = () => {
   );
 };
 
-export default Salesorder;
 
+export default Salesorder;
