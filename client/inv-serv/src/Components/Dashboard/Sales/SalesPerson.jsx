@@ -85,7 +85,7 @@ const SalesPerson = () => {
                                 placeholder="Enter employee ID"
                                 required
                             />
-                            <IoMdSettings className="absolute right-0 top-1/2 transform -translate-y-1/2 mr-3 text-gray-500" />
+                            <IoMdSettings className="absolute right-0 top-1/2 transform -translate-y-1/2 mr-3 " />
                         </div>
                     </div>
                     <div className="mb-4">
