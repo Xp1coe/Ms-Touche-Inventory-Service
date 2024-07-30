@@ -168,7 +168,7 @@ const Salesorder = () => {
     const updatedItems = [...formData.items];
     updatedItems[index] = { ...updatedItems[index], [name]: value };
     setFormData({ ...formData, items: updatedItems });
-
+  
     if (name === 'itemName' && value.trim() !== '') {
       fetchItemSuggestions(value);
     } else {
@@ -176,9 +176,18 @@ const Salesorder = () => {
       setShowNoSuggestionsMessage(false);
     }
   };
-
-
-
+  
+  const handleItemSuggestionClick = (index, item) => {
+    const updatedItems = [...formData.items];
+    updatedItems[index] = {
+      ...updatedItems[index],
+      itemName: item.itemName
+    };
+    setFormData({ ...formData, items: updatedItems });
+    setItemSuggestions([]);
+    setShowNoSuggestionsMessage(false);
+  };
+  
   const addItemInput = () => {
     setFormData({
       ...formData,
@@ -212,17 +221,6 @@ const Salesorder = () => {
     });
     setCustomerSuggestions([]); // Clear customer suggestions after selection
     setShowNoSuggestionsMessage(false); // Hide "No suggestions found" message
-  };
-
-  const handleItemSuggestionClick = (index, item) => {
-    const updatedItems = [...formData.items];
-    updatedItems[index] = {
-      ...updatedItems[index],
-      itemName: item.name
-    };
-    setFormData({ ...formData, items: updatedItems });
-    setItemSuggestions([]);
-    setShowNoSuggestionsMessage(false);
   };
   
   return (
