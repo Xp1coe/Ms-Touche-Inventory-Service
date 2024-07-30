@@ -7,6 +7,7 @@ import { IoMdSettings } from "react-icons/io";
 import { MdShoppingCart } from "react-icons/md";
 import { BsQrCodeScan } from "react-icons/bs";
 import { ToastContainer, toast } from 'react-toastify';
+// import Item from '../../../../../../server/Models/Items';
 
 const Salesorder = () => {
   const loadingBarRef = useRef(null);
@@ -25,9 +26,9 @@ const Salesorder = () => {
   const [customerSuggestions, setCustomerSuggestions] = useState([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [showNoSuggestionsMessage, setShowNoSuggestionsMessage] = useState(false); // State to control visibility of "No suggestions found" message
+  const [existingFields, setExistingFields] = useState([]); //state to fetch payment terms
   const [itemSuggestions, setItemSuggestions] = useState([]);
-  const [query, setQuery] = useState('');
-
+  const [loadingItemSuggestions, setLoadingItemSuggestions] = useState(false);
 
   useEffect(() => {
     if (loadingComplete) {
@@ -81,7 +82,34 @@ const Salesorder = () => {
       setCustomerSuggestions([]);
       setShowNoSuggestionsMessage(false); // Reset "No suggestions found" message visibility
     }
+        
   };
+
+
+  useEffect(() => {
+    // Fetch existing payment terms when component mounts
+    fetchExistingPaymentTerms();
+  }, []);
+
+  //Fetch existing payment terms in sales order
+  const fetchExistingPaymentTerms = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/settings');
+      if (!response.ok) {
+        throw new Error('Failed to fetch existing payment terms');
+      }
+      const data = await response.json();
+      const existingFields = data.additionalFields || [];
+      // Optionally, you can log the existing payment terms
+      console.log('Existing Payment Terms:', existingFields);
+      // Set the existing payment terms to state
+      setExistingFields(existingFields);
+    } catch (error) {
+      console.error('Error fetching existing payment terms:', error.message);
+    }
+  };
+
+
 
   const generateOrderNumber = () => {
     const randomOrderNumber = `#SO${Math.floor(10000 + Math.random() * 90000)}`;
@@ -113,37 +141,42 @@ const Salesorder = () => {
   };
 
   //  Item suggestions fetched from backend and updates suggestions state
-  const fetchItemSuggestions = async (query) => {
-    if (query.length < 2) {
-      setItemSuggestions([]);
-      return;
-    }
+  const fetchItemSuggestions = async (value) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/items?q=${query}`);
+      setLoadingItemSuggestions(true);
+      const response = await fetch(`http://localhost:5000/api/items?query=${value}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch item suggestions');
+      }
       const data = await response.json();
-      setItemSuggestions(data);
-    } catch (err) {
-      console.error('Error fetching item suggestions:', err);
+
+      const filteredSuggestions = data.filter(item =>
+        item.itemName.toLowerCase().includes(value.toLowerCase())
+      );
+
+      setItemSuggestions(filteredSuggestions);
+      setShowNoSuggestionsMessage(filteredSuggestions.length === 0);
+    } catch (error) {
+      console.error('Error fetching item suggestions:', error);
+      setItemSuggestions([]);
+    } finally {
+      setLoadingItemSuggestions(false);
     }
   };
 
-  const handleItemChange = (index, fieldName, value) => {
+  const handleItemChange = (index, name, value) => {
     const updatedItems = [...formData.items];
-    updatedItems[index] = {
-      ...updatedItems[index],
-      [fieldName]: value
-    };
+    updatedItems[index] = { ...updatedItems[index], [name]: value };
+    setFormData({ ...formData, items: updatedItems });
 
-    setFormData({
-      ...formData,
-      items: updatedItems
-    });
-
-    if (fieldName === 'itemName') {
-      setQuery(value);
+    if (name === 'itemName' && value.trim() !== '') {
       fetchItemSuggestions(value);
+    } else {
+      setItemSuggestions([]);
+      setShowNoSuggestionsMessage(false);
     }
   };
+
 
 
   const addItemInput = () => {
@@ -189,7 +222,7 @@ const Salesorder = () => {
     };
     setFormData({ ...formData, items: updatedItems });
     setItemSuggestions([]);
-    setQuery('');
+    setShowNoSuggestionsMessage(false);
   };
   
   return (
@@ -275,6 +308,8 @@ const Salesorder = () => {
               required
             />
           </div>
+
+
           <div className="mb-4">
             <label className="block text-gray-700">Payment Terms*</label>
             <select
@@ -284,13 +319,14 @@ const Salesorder = () => {
               className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
               required
             >
-              <option value="">Select payment terms</option>
-              <option value="Due on Receipt">Due on Receipt</option>
-              <option value="Net 30">Net 30</option>
-              <option value="Net 60">Net 60</option>
-              <option value="Net 90">Net 90</option>
+           <option value="">Select Payment Term</option>
+                {existingFields.map((field, index) => (
+                  <option key={index} value={field}>{field}</option>
+                ))}
             </select>
           </div>
+
+
           <div className="mb-4">
             <label className="block text-gray-700">Delivery Method*</label>
             <select
@@ -313,7 +349,9 @@ const Salesorder = () => {
                 type="text"
                 name="salesPerson"
                 value={formData.salesPerson}
-                onChange={handleChange}
+                onChange={
+                  handleChange
+                }
                 className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 pr-12"
                 placeholder="Enter sales person"
                 required
@@ -330,29 +368,35 @@ const Salesorder = () => {
             </button>
           </div>
           {formData.items.map((item, index) => (
-            <div key={index} className="mb-4 flex items-center">
-              <div className="relative w-full">
-                <input
-                  type="text"
-                  value={item.itemName}
-                  onChange={(e) => handleItemChange(index, 'itemName', e.target.value)}
-                  className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 mr-2"
-                  placeholder={`Item Name ${index + 1}`}
-                  required
-                />
-                {itemSuggestions.length > 0 && query && (
-                  <ul className="absolute bg-white border border-gray-300 rounded-md mt-1 max-h-40 overflow-auto w-full z-10">
-                    {itemSuggestions.map((suggestion) => (
-                      <li
-                        key={suggestion._id}
-                        onClick={() => handleItemSuggestionClick(index, suggestion)}
-                        className="px-4 py-2 hover:bg-blue-500 hover:text-white cursor-pointer"
-                      >
-                        {suggestion.name}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+          <div key={index} className="mb-4 flex items-center">
+            <div className="relative w-full">
+            <input
+              type="text"
+              value={item.itemName}
+              onChange={(e) => handleItemChange(index, 'itemName', e.target.value)}
+              className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 mr-2"
+              placeholder={`Item Name ${index + 1}`}
+              required
+            />
+            {loadingItemSuggestions && <span className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-gray-400">Loading...</span>}
+            {itemSuggestions.length > 0 && (
+              <ul className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+              {itemSuggestions.slice(0, 3).map((suggestion) => (
+                <li
+                  key={suggestion._id}
+                  className="px-3 py-2 cursor-pointer hover:bg-gray-100"
+                  onClick={() => handleItemSuggestionClick(suggestion.itemName, index)}
+                >
+                  {suggestion.itemName}
+                </li>
+              ))}
+            </ul>
+            )}
+            {showNoSuggestionsMessage && (
+              <div className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                <div className="px-3 py-2 text-gray-700">No suggestions found</div>
+              </div>
+            )}
               </div>
               <input
                 type="number"
