@@ -29,6 +29,7 @@ const Salesorder = () => {
   const [existingFields, setExistingFields] = useState([]); //state to fetch payment terms
   const [itemSuggestions, setItemSuggestions] = useState([]);
   const [loadingItemSuggestions, setLoadingItemSuggestions] = useState(false);
+  const [activeItemIndex, setActiveItemIndex] = useState(null); // Track the index of the item being edited
 
   useEffect(() => {
     if (loadingComplete) {
@@ -47,8 +48,10 @@ const Salesorder = () => {
 
   const handleChange = async (e) => {
     const { name, value } = e.target;
+    console.log("Input Changed:", name, value); // Debugging input change
+
     setFormData({
-      ...formData,
+      ...formData,        // Review
       [name]: value,
     });
 
@@ -61,7 +64,14 @@ const Salesorder = () => {
           throw new Error('Failed to fetch customer suggestions');
         }
         const data = await response.json();
+        console.log("API Response:", data); // Debugging API response
+
         
+         // Check if the data structure matches the expected format
+          if (!Array.isArray(data)) {
+            throw new Error('Unexpected response format, expected an array of customers');
+          }
+
 
         // Filter customer suggestions based on similarity to input value
         const filteredSuggestions = data.filter(customer => {
@@ -170,22 +180,31 @@ const Salesorder = () => {
     setFormData({ ...formData, items: updatedItems });
   
     if (name === 'itemName' && value.trim() !== '') {
+      setActiveItemIndex(index); // Set the active item index
       fetchItemSuggestions(value);
     } else {
       setItemSuggestions([]);
       setShowNoSuggestionsMessage(false);
+      setActiveItemIndex(null); // Reset the active item index
     }
   };
   
-  const handleItemSuggestionClick = (index, item) => {
+
+
+  const handleItemSuggestionClick = (itemName, index) => {
+    console.log(`Selected Item: ${itemName} at index ${index}`);
     const updatedItems = [...formData.items];
-    updatedItems[index] = {
-      ...updatedItems[index],
-      itemName: item.itemName
-    };
-    setFormData({ ...formData, items: updatedItems });
-    setItemSuggestions([]);
-    setShowNoSuggestionsMessage(false);
+    if (updatedItems[index]) {
+      updatedItems[index].itemName = itemName;
+      console.log("Before Update:", updatedItems);
+      setFormData({ ...formData, items: updatedItems });
+      console.log("After Update:", formData);
+      setItemSuggestions([]);
+      setShowNoSuggestionsMessage(false);
+      setActiveItemIndex(null);
+    } else {
+      console.error(`Item at index ${index} not found.`);
+    }
   };
   
   const addItemInput = () => {
@@ -199,8 +218,7 @@ const Salesorder = () => {
   };
   
   const removeItemInput = (index) => {
-    const updatedItems = [...formData.items];
-    updatedItems.splice(index, 1);
+    const updatedItems = formData.items.filter((_, i) => i !== index);         //Review
     
     setFormData({
       ...formData,
@@ -214,6 +232,8 @@ const Salesorder = () => {
   };
   
   const handleCustomerClick = (customerName) => {
+    console.log("Customer Selected:", customerName); // Debugging selection
+
     setFormData({
       ...formData,
       customerName: customerName,
@@ -246,13 +266,13 @@ const Salesorder = () => {
               {loadingSuggestions && <span className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-gray-400">Loading...</span>}
               {customerSuggestions.length > 0 && (
                 <ul className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
-                  {customerSuggestions.map((customer) => (
+                  {customerSuggestions.map((suggestion, index) => (
                     <li
-                      key={customer._id}
+                      key={index}
                       className="px-3 py-2 cursor-pointer hover:bg-gray-100"
-                      onClick={() => handleCustomerClick(customer.customerDisplayName)}
+                      onClick={() => handleCustomerClick(suggestion.customerDisplayName)}
                     >
-                      {customer.customerDisplayName}
+                      {suggestion.customerDisplayName}
                     </li>
                   ))}
                 </ul>
@@ -376,8 +396,10 @@ const Salesorder = () => {
               placeholder={`Item Name ${index + 1}`}
               required
             />
-            {loadingItemSuggestions && <span className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-gray-400">Loading...</span>}
-            {itemSuggestions.length > 0 && (
+            {loadingItemSuggestions && activeItemIndex === index && (
+              <span className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-gray-400">Loading...</span>
+            )}
+            {itemSuggestions.length > 0 && activeItemIndex === index && (
               <ul className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
               {itemSuggestions.slice(0, 3).map((suggestion) => (
                 <li
@@ -390,12 +412,12 @@ const Salesorder = () => {
               ))}
             </ul>
             )}
-            {showNoSuggestionsMessage && (
+            {showNoSuggestionsMessage && activeItemIndex === index && (
               <div className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
                 <div className="px-3 py-2 text-gray-700">No suggestions found</div>
               </div>
             )}
-              </div>
+            </div>
               <input
                 type="number"
                 value={item.quantity}

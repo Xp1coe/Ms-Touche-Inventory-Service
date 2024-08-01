@@ -35,6 +35,7 @@ const getCustomerById = async (req, res) => {           // Read customer whole d
 }
 
 const getCustomerDetailsInSalesOrder = async (req, res) => {     
+  console.log("Suggestions function called!!");
   const query = req.query.query;      
   try {
     const customers = query
