@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const {createCustomer,getCustomer,getCustomerById,getCustomerDetailsInSalesOrder,editCustomerDetailsByID,deletingCustomerDetailsById} = require('../Controllers/CustomerController');
+const {createCustomer,getCustomer,getCustomerById,getCustomerDetailsInSalesOrder,editCustomerDetailsByID,deletingCustomerDetailsById} = require('../Controllers/customerController');
 
 router.route("/api/customers/").post(createCustomer);
 router.route("/api/customers/").get(getCustomer);
@@ -10,3 +10,4 @@ router.route("/api/customers/:id").delete(deletingCustomerDetailsById);
 router.route("/api/customers").get(getCustomerDetailsInSalesOrder);
 
 module.exports = router;
+    

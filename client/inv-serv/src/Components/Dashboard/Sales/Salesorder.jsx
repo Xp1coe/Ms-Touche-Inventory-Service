@@ -56,7 +56,7 @@ const Salesorder = () => {
     });
 
     // Fetch customer suggestions based on input value
-    if (name === 'customerName' && value.trim() !== '') {
+    if (name === 'customerDisplayName' && value.trim() !== '') {
       try {
         setLoadingSuggestions(true);
         const response = await fetch(`http://localhost:5000/api/customers?query=${value}`);
@@ -64,6 +64,7 @@ const Salesorder = () => {
           throw new Error('Failed to fetch customer suggestions');
         }
         const data = await response.json();
+
         console.log("API Response:", data); // Debugging API response
 
         
@@ -95,6 +96,30 @@ const Salesorder = () => {
         
   };
 
+  useEffect(() => {
+    fetchCustomerData();
+  }, []);
+
+  const fetchCustomerData = async () => {
+    try {
+      loadingBarRef.current.continuousStart(30); // Start the loading bar at 30%
+      const response = await fetch(`http://localhost:5000/api/customers?query=${value}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch customer data');
+      }
+      const data = await response.json();
+      if (!Array.isArray(data)) {
+        throw new Error('Invalid data format');
+      }
+      setCustomers(data);
+      setLoading(false);
+      loadingBarRef.current.complete(); // Complete the loading bar
+    } catch (error) {
+      console.error('Error:', error.message);
+      setLoading(false);
+      loadingBarRef.current.complete(); // Complete the loading bar on error
+    }
+  };
 
   useEffect(() => {
     // Fetch existing payment terms when component mounts

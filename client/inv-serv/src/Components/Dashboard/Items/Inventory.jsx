@@ -102,7 +102,7 @@ const InventoryData = () => {
             {showFilterOptions && (
               <div className="absolute top-10 right-0 bg-white border border-gray-300 rounded-lg shadow-lg p-4 mt-2">
                 <div className="flex flex-wrap gap-4">
-                  {['Soaps', 'Beauty Products', 'Creams', 'Perfumes'].map((category) => (
+                  {['Soap', 'Beauty Product', 'Creams', 'Perfume'].map((category) => (
                     <label key={category} className="flex items-center">
                       <input
                         type="checkbox"

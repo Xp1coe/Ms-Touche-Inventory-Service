@@ -34,16 +34,25 @@ const getCustomerById = async (req, res) => {           // Read customer whole d
   }
 }
 
-const getCustomerDetailsInSalesOrder = async (req, res) => {     
-  console.log("Suggestions function called!!");
-  const query = req.query.query;      
+const getCustomerDetailsInSalesOrder = async (req, res) => {
   try {
+    const query = req.query.query;
+
+    // Validate the query parameter
+    if (typeof query !== 'string') {
+      return res.status(400).json({ error: 'Invalid query parameter' });
+    }
+
+    // Find customers based on the query
     const customers = query
-      ? await Customer.find({ name: { $regex: query, $options: "i" } })
+      ? await Customer.find({ name: { $regex: query, $options: 'i' } })
       : await Customer.find();
+
+    // Send the response
     res.status(200).json(customers);
   } catch (error) {
-    res.status(500).send(error);
+    console.error('Error fetching customer details:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
   }
 }
 
@@ -61,6 +70,7 @@ const editCustomerDetailsByID = async (req, res) => {           //Editing detail
     res.status(400).json({ message: err.message });
   }
 }
+
 
 const deletingCustomerDetailsById = async (req, res) => {    //Deleting Customer Details
   try {

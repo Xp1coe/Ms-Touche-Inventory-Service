@@ -50,9 +50,12 @@ const CustomerData = () => {
   };
 
   const filteredCustomers = customers.filter((customer) => {
+    const displayName = customer.customerDisplayName || ''; // Default to an empty string if undefined
+  const customerId = customer.customerId || ''; // Default to an empty string if undefined
+
     return (
-      (customer.customerDisplayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        customer.customerId.toLowerCase().includes(searchTerm.toLowerCase())) &&
+      (displayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      customerId.toLowerCase().includes(searchTerm.toLowerCase())) &&
       (
         (filterOptions.Business && customer.customerType === 'Business') ||
         (filterOptions.Individual && customer.customerType === 'Individual') ||
