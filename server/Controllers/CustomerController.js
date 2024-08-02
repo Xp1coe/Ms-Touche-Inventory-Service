@@ -36,16 +36,18 @@ const getCustomerById = async (req, res) => {           // Read customer whole d
 
 const getCustomerDetailsInSalesOrder = async (req, res) => {
   try {
-    const query = req.query.query;
-
+    const query = req.query.q;
+    // console.log(query);              // For Debugging purposes
+    
+    
     // Validate the query parameter
-    if (typeof query !== 'string') {
-      return res.status(400).json({ error: 'Invalid query parameter' });
-    }
+    // if (typeof query !== 'string' || query.trim() === '') {
+    //   return res.status(400).json({ error: 'Invalid query parameter' });
+    // }
 
     // Find customers based on the query
     const customers = query
-      ? await Customer.find({ name: { $regex: query, $options: 'i' } })
+      ? await Customer.find({ customerDisplayName: { $regex: query, $options: 'i' } })
       : await Customer.find();
 
     // Send the response

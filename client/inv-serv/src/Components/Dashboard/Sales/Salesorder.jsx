@@ -13,7 +13,7 @@ const Salesorder = () => {
   const loadingBarRef = useRef(null);
   const [loadingComplete, setLoadingComplete] = useState(false);
   const [formData, setFormData] = useState({
-    customerName: '',
+    customerName: "",
     salesOrderRef: '',
     salesOrderDate: '',
     expectedShipmentDate: '',
@@ -49,20 +49,23 @@ const Salesorder = () => {
   const handleChange = async (e) => {
     const { name, value } = e.target;
     console.log("Input Changed:", name, value); // Debugging input change
-
+    String(value);
     setFormData({
       ...formData,        // Review
       [name]: value,
     });
 
     // Fetch customer suggestions based on input value
-    if (name === 'customerDisplayName' && value.trim() !== '') {
+    if (name === 'customerName' && value.trim() !== '') {
       try {
         setLoadingSuggestions(true);
-        const response = await fetch(`http://localhost:5000/api/customers?query=${value}`);
+        const encodedQuery = encodeURIComponent(value);
+        const response = await fetch(`http://localhost:5000/api/customers/suggestions?query=${encodedQuery}`);
         if (!response.ok) {
           throw new Error('Failed to fetch customer suggestions');
         }
+        console.log();
+        
         const data = await response.json();
 
         console.log("API Response:", data); // Debugging API response
@@ -76,9 +79,9 @@ const Salesorder = () => {
 
         // Filter customer suggestions based on similarity to input value
         const filteredSuggestions = data.filter(customer => {
-          const customerName = customer.customerDisplayName.toLowerCase();
-          const inputValue = value.toLowerCase();
-          return customerName.includes(inputValue);
+          const customerName = customer.customerDisplayName || ''; // Default to empty string if undefined
+        const inputValue = value.toLowerCase();
+        return customerName.toLowerCase().includes(inputValue);
         });
 
         setCustomerSuggestions(filteredSuggestions);
@@ -96,30 +99,7 @@ const Salesorder = () => {
         
   };
 
-  useEffect(() => {
-    fetchCustomerData();
-  }, []);
-
-  const fetchCustomerData = async () => {
-    try {
-      loadingBarRef.current.continuousStart(30); // Start the loading bar at 30%
-      const response = await fetch(`http://localhost:5000/api/customers?query=${value}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch customer data');
-      }
-      const data = await response.json();
-      if (!Array.isArray(data)) {
-        throw new Error('Invalid data format');
-      }
-      setCustomers(data);
-      setLoading(false);
-      loadingBarRef.current.complete(); // Complete the loading bar
-    } catch (error) {
-      console.error('Error:', error.message);
-      setLoading(false);
-      loadingBarRef.current.complete(); // Complete the loading bar on error
-    }
-  };
+  
 
   useEffect(() => {
     // Fetch existing payment terms when component mounts
@@ -291,7 +271,7 @@ const Salesorder = () => {
               {loadingSuggestions && <span className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-gray-400">Loading...</span>}
               {customerSuggestions.length > 0 && (
                 <ul className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
-                  {customerSuggestions.map((suggestion, index) => (
+                  {customerSuggestions.slice(0,3).map((suggestion, index) => (
                     <li
                       key={index}
                       className="px-3 py-2 cursor-pointer hover:bg-gray-100"
