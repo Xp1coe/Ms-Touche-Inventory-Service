@@ -35,10 +35,11 @@ function AddItemForm() {
   };
 
   const handleScan = (data) => {
+
     if (data) {
       setFormData({
         ...formData,
-        sku: data
+        sku: data.text
       });
       setShowScanner(false); // Close scanner after successful scan
       toast.success('QR code scanned successfully');

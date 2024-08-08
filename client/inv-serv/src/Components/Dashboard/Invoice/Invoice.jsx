@@ -74,17 +74,45 @@ const Invoice = () => {
   };
 
 
+//changes to be made also create route and mdel and controller for invoice
 
-//changes to make
-//must give suggetions based on the vendors name
-//
-  // const generateOrderNumber = () => {
-  //   const randomOrderNumber = `#PO${Math.floor(10000 + Math.random() * 90000)}`;
-  //   setFormData({
-  //     ...formData,
-  //     purchaseOrderRef: randomOrderNumber,
-  //   });
+  const generateOrderNumber = async() => {
+    // let unique = false;
+    let newOrderNumber = '';
+    // while(!unique){
+      newOrderNumber = `#IO${Math.floor(10000 + Math.random() * 90000)}`;
+      // const response = await fetch(`http://localhost:5000/api/invoice/checkId/${newOrderNumber}`);
+      // const data = await response.json();
+      // if( !data.exists ){
+      //   unique = true;
+      // }
+    // }
+    setFormData((prevData) => ({
+      ...formData,
+      purchaseOrderRef: newOrderNumber,
+    }));
+  };
+
+
+  // const generateCustomerId = async () => {
+  //   let unique = false;
+  //   let newCustomerId = '';
+  //   while (!unique) {
+  //     newCustomerId = `#CO${Math.floor(10000 + Math.random() * 90000)}`;
+  //     const response = await fetch(`http://localhost:5000/api/customers/checkId/${newCustomerId}`);
+  //     const data = await response.json();
+  //     if (!data.exists) {
+  //       unique = true;
+  //     }
+  //   }
+  //   setFormData((prevData) => ({
+  //     ...prevData,
+  //     customerId: newCustomerId
+  //   }));
   // };
+
+
+
   const handlePrint = useReactToPrint({
     content: () => componentRef.current,
   });
@@ -241,7 +269,7 @@ const Invoice = () => {
                 />
                 <IoMdSettings
                   className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-black cursor-pointer"
-                  // onClick={generateOrderNumber}
+                  onClick={generateOrderNumber}
                 />
               </div>
             </div>

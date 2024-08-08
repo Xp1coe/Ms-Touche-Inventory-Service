@@ -106,7 +106,7 @@ const CustomerDetail = () => {
                 {Object.keys(formData).map((key) =>
                   key !== '_id' && key !== '__v' ? (
                     <div key={key}>
-                      <p className="font-semibold">{key.replace(/([A-Z])/g, ' $1').toUpperCase()}:</p>
+                      <p className="font-semibold">{key.replace(/([A-Z0-9])/g, ' $1').toUpperCase()}:</p>
                       <input
                         type="text"
                         name={key}
@@ -131,7 +131,7 @@ const CustomerDetail = () => {
                 {Object.keys(formData).map((key) =>
                   key !== '_id' && key !== '__v' ? (
                     <div key={key}>
-                      <p className="font-semibold">{key.replace(/([A-Z])/g, ' $1').toUpperCase()}:</p>
+                      <p className="font-semibold">{key.replace(/([A-Z0-9])/g, ' $1').toUpperCase()}:</p>
                       <p>{formData[key]}</p>
                     </div>
                   ) : null

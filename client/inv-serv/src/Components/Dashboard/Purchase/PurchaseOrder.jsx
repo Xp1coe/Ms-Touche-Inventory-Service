@@ -64,6 +64,8 @@ const PurchaseOrder = () => {
         }
     };
 
+//changes to be made add unique purchase order number
+
     const generateOrderNumber = () => {
         const randomOrderNumber = `#PO${Math.floor(10000 + Math.random() * 90000)}`;
         setFormData({
