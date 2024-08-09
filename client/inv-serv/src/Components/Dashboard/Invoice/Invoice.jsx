@@ -122,8 +122,9 @@ const Invoice = () => {
     loadingBarRef.current && loadingBarRef.current.continuousStart();
     setLoadingComplete(false);
     try {
-      const response = await fetch("http://localhost:5000/api/purchaseorders", {
+      const response = await fetch("http://localhost:5000/api/invoices", {
         method: "POST",
+        
         headers: {
           "Content-Type": "application/json",
         },
@@ -132,12 +133,12 @@ const Invoice = () => {
       if (!response.ok) {
         throw new Error("Network response was not ok");
       }
-      toast.success("Purchase order created successfully!");
+      toast.success("Invoice created successfully!");
       setLoadingComplete(true);
       console.log("Form submitted:", formData);
     } catch (error) {
       console.error("Error submitting form:", error);
-      toast.error("Failed to create purchase order.");
+      toast.error("Failed to create invoice.");
       setLoadingComplete(true);
     }
   };
@@ -451,6 +452,7 @@ const Invoice = () => {
             </div>
             <button
               type="submit"
+              onClick={handleSubmit}
               className="bg-blue-500 flex justify-center items-center gap-2 text-white px-4 py-2 rounded-lg w-full mt-4"
             >
               Send Invoice

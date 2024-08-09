@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// Define the customer schema
+// Define the invoice schema
 const invoiceSchema = new mongoose.Schema({
     vendorName: String,
     purchaseOrderRef: String,
@@ -13,6 +13,6 @@ const invoiceSchema = new mongoose.Schema({
     totalAmount: Number,
 });
 
-const Customer = mongoose.model("Invoice", invoiceSchema)
+const Invoice = mongoose.model("Invoice", invoiceSchema)
 
-module.exports = Customer;
+module.exports = Invoice;

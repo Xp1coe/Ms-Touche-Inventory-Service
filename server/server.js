@@ -19,6 +19,7 @@ const settingRoutes = require('./Routes/SettingsRoutes');
 const vendorRoutes = require('./Routes/VendorRoutes');
 const purchaseRoutes = require('./Routes/PurchaseRoutes');
 const salesPersonRoutes = require('./Routes/SalesPersonRoutes');
+const invoiceRoutes = require('./Routes/InvoiceRoutes');
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -37,6 +38,7 @@ app.use('/',salesPersonRoutes);
 app.use('/', settingRoutes);
 app.use('/', vendorRoutes);
 app.use('/', purchaseRoutes);
+app.use('/', invoiceRoutes);
 
 
 // Server function to listen request
