@@ -4,6 +4,6 @@ const {addInvoice, getInvoice, getInvoiceById} = require('../Controllers/Invoice
 
 router.route('/api/invoice').post(addInvoice);
 router.route('/api/invoice').get(getInvoice)
-router.route('/api/invoice/id:').get(getInvoiceById);
+router.route('/api/invoice/:id').get(getInvoiceById);
 
 module.exports = router;

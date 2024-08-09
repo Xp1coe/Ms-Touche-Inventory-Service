@@ -16,6 +16,7 @@ import PurchaseOrder from "./Components/Dashboard/Purchase/PurchaseOrder";
 import Vendor from "./Components/Dashboard/Purchase/Vendor";
 import Invoice from "./Components/Dashboard/Invoice/Invoice";
 import InvoiceData from "./Components/Dashboard/Invoice/InvoiceData";
+import InvoiceDetails from "./Components/Dashboard/Invoice/InvoiceDetails";
 import Vendorbase from "./Components/Dashboard/Purchase/Vendorbase";
 import VendorDetails from "./Components/Dashboard/Purchase/VendorDetails";
 import Purchasedata from "./Components/Dashboard/Purchase/Purchasedata";
@@ -42,6 +43,7 @@ function App() {
         <Route path="/vendor" element={<Vendor/>}/>
         <Route path="/invoice" element={<Invoice/>}/>
         <Route path="/invoicedata" element={<InvoiceData/>}/>
+        <Route path="/invoicedetail/:id" element={<InvoiceDetails/>}/>
         <Route path="/vendorbase" element={<Vendorbase/>}/>
         <Route path="/vendordetail/:id" element={<VendorDetails/>}/>
         <Route path="/purchasedata" element={<Purchasedata/>}/>

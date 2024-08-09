@@ -77,41 +77,21 @@ const Invoice = () => {
 //changes to be made also create route and mdel and controller for invoice
 
   const generateOrderNumber = async() => {
-    // let unique = false;
+    let unique = false;
     let newOrderNumber = '';
-    // while(!unique){
+    while(!unique){
       newOrderNumber = `#IO${Math.floor(10000 + Math.random() * 90000)}`;
-      // const response = await fetch(`http://localhost:5000/api/invoice/checkId/${newOrderNumber}`);
-      // const data = await response.json();
-      // if( !data.exists ){
-      //   unique = true;
-      // }
-    // }
+      const response = await fetch(`http://localhost:5000/api/invoice/checkId/${newOrderNumber}`);
+      const data = await response.json();
+      if( !data.exists ){
+        unique = true;
+      }
+    }
     setFormData((prevData) => ({
       ...formData,
       purchaseOrderRef: newOrderNumber,
     }));
   };
-
-
-  // const generateCustomerId = async () => {
-  //   let unique = false;
-  //   let newCustomerId = '';
-  //   while (!unique) {
-  //     newCustomerId = `#CO${Math.floor(10000 + Math.random() * 90000)}`;
-  //     const response = await fetch(`http://localhost:5000/api/customers/checkId/${newCustomerId}`);
-  //     const data = await response.json();
-  //     if (!data.exists) {
-  //       unique = true;
-  //     }
-  //   }
-  //   setFormData((prevData) => ({
-  //     ...prevData,
-  //     customerId: newCustomerId
-  //   }));
-  // };
-
-
 
   const handlePrint = useReactToPrint({
     content: () => componentRef.current,
@@ -256,7 +236,7 @@ const Invoice = () => {
               </div>
             </div>
             <div className="mb-4 relative">
-              <label className="block text-gray-700">Purchase Order#*</label>
+              <label className="block text-gray-700">Invoice Order#*</label>
               <div className="relative">
                 <input
                   type="text"
@@ -282,6 +262,7 @@ const Invoice = () => {
                 onChange={handleChange}
                 className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
                 placeholder="Enter reference"
+                required
               />
             </div>
             <div className="mb-4">
@@ -457,6 +438,7 @@ const Invoice = () => {
               Send Invoice
             </button>
             <button
+              type="Print"
               onClick={handlePrint}
               className="bg-green-500 flex justify-center items-center gap-2 text-white px-4 py-2 rounded-lg w-full mt-4"
             >

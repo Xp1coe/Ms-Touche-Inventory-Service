@@ -46,18 +46,17 @@ const InvoiceDetails = () => {
             <p className="text-center">Loading Invoice order details...</p>
           ) : invoiceOrder ? (
             <div className="bg-white shadow-md rounded-lg p-4 mb-4">
-              <h2 className="text-xl font-semibold">Customer: {invoiceOrder.customerName}</h2>
-              <p className="text-gray-600">Invoice Order Ref: {invoiceOrder.invoiceOrderRef}</p>
-              <p className="text-gray-600">Invoice Order Date: {formatDate(invoiceOrder.invoiceOrderDate)}</p>
-              <p className="text-gray-600">Expected Shipment Date: {formatDate(invoiceOrder.expectedShipmentDate)}</p>
+              <h2 className="text-xl font-semibold">Customer: {invoiceOrder.vendorName}</h2>
+              <p className="text-gray-600">Invoice Order Ref: {invoiceOrder.purchaseOrderRef}</p>
+              <p className="text-gray-600">Invoice Order Date: {formatDate(invoiceOrder.date)}</p>
+              <p className="text-gray-600">Expected Shipment Date: {formatDate(invoiceOrder.expectedDeliveryDate)}</p>
               <p className="text-gray-600">Payment Terms: {invoiceOrder.paymentTerms}</p>
-              <p className="text-gray-600">Delivery Method: {invoiceOrder.deliveryMethod}</p>
-              <p className="text-gray-600">Invoice Person: {invoiceOrder.InvoicePerson}</p>
+              <p className="text-gray-600">Remarks: {invoiceOrder.remarks}</p>
               <h3 className="text-lg mt-4">Items:</h3>
               <ul className="list-disc pl-6 mt-2">
                 {invoiceOrder.items.map((item) => (
                   <li key={item._id}>
-                    {item.itemName} - Quantity: {item.quantity}
+                    {item.description} - Quantity: {item.quantity} - Price: {item.unitPrice}
                   </li>
                 ))}
               </ul>
