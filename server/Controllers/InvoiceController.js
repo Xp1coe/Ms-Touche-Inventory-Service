@@ -11,5 +11,16 @@ const addInvoice = async (req,res) => {
     }
 }
 
+const getInvoice = async (req,res) => {
+    const query = req.query.query;
+    try {
+      const invoice = query
+        ? await Invoice.find({ name: { $regex: query, $options: "i" } })
+        : await Invoice.find();
+      res.status(200).json(invoice);
+    } catch (error) {
+      res.status(500).send(error);
+    }
+}
 
-module.exports = {addInvoice};
+module.exports = {addInvoice, getInvoice};
