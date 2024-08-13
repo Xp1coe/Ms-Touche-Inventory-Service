@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { MdDelete } from "react-icons/md";
 import Nav from '../Nav';
+// import { Link } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 const ItemDetail = () => {
     const { id } = useParams();
     const [item, setItem] = useState(null);
+    const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
     const [editing, setEditing] = useState(false);
 
@@ -32,6 +35,25 @@ const ItemDetail = () => {
     const handleEditClick = () => {
         setEditing(!editing);
     };
+
+    const handleDelete = async (_id) => {
+        console.log('Attempting to delete item with ID:', _id);
+        const confirmDel = window.confirm("Are You Sure You Want to Delete")
+        if(confirmDel){
+            try {
+              const response = await fetch(`http://localhost:5000/api/items/${_id}`, {
+                method: 'DELETE',
+              });
+              if (!response.ok) {
+                throw new Error('Failed to delete item');
+              }
+              console.log('Item deleted:', _id);
+              navigate('/inventory')
+            } catch (error) {
+              console.error('Error:', error.message);
+            }
+        }
+      };
 
     const handleSaveChanges = async () => {
         try {
@@ -91,8 +113,13 @@ const ItemDetail = () => {
                             <p><strong>Available Stock:</strong> {item.stock}</p>
                             <p><strong>Category:</strong> {item.category}</p>
                             <p><strong>Item Type:</strong> {item.itemType}</p>
-                            <div className="flex justify-center">
-                                <button onClick={handleEditClick} className="bg-blue-500 text-white px-4 py-2 rounded-md mt-4">
+                            <div className="mt-4 flex justify-center gap-4">
+                                {/* <Link to='/inventory'> */}
+                                <button className="bg-red-500 text-white px-4 py-2 rounded-md flex items-center" onClick={() => handleDelete(item._id)}>
+                                    <MdDelete />
+                                </button>
+                                {/* </Link> */}
+                                <button onClick={handleEditClick} className="bg-blue-500 text-white px-4 py-2 rounded-md">
                                     Edit Info
                                 </button>
                             </div>

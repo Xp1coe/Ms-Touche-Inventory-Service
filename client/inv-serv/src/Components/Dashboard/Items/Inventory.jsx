@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FiSearch, FiFilter } from 'react-icons/fi';
-import { MdDelete } from "react-icons/md";
 import Nav from '../Nav';
 import { Link } from 'react-router-dom';
 import LoadingBar from 'react-top-loading-bar';
@@ -40,22 +39,6 @@ const InventoryData = () => {
 
   const handleSearch = (event) => {
     setSearchTerm(event.target.value);
-  };
-
-  const handleDelete = async (_id) => {
-    console.log('Attempting to delete item with ID:', _id);
-    try {
-      const response = await fetch(`http://localhost:5000/api/items/${_id}`, {
-        method: 'DELETE',
-      });
-      if (!response.ok) {
-        throw new Error('Failed to delete item');
-      }
-      console.log('Item deleted:', _id);
-      setItems(items.filter(item => item._id !== _id));
-    } catch (error) {
-      console.error('Error:', error.message);
-    }
   };
 
   const toggleFilterOptions = () => {
@@ -136,9 +119,6 @@ const InventoryData = () => {
                   }}
                 />
                 <div className="mt-4 flex justify-center p-4">
-                  <button className="bg-red-500 text-white px-4 py-2 rounded-md flex items-center" onClick={() => handleDelete(item._id)}>
-                    <MdDelete />
-                  </button>
                   <Link to={`/itemdetail/${item._id}`} className="bg-blue-500 text-white px-4 py-2 rounded-md ml-2">
                     View Details
                   </Link>
