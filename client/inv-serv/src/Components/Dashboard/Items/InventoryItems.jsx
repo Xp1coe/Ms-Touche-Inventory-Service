@@ -19,7 +19,7 @@ const InventoryData = () => {
   const fetchItemData = async () => {
     try {
       loadingBarRef.current.continuousStart(30); // Start the loading bar at 30%
-      const response = await fetch('http://localhost:5000/api/items');
+      const response = await fetch('http://localhost:5000/api/inventory/items');
       if (!response.ok) {
         throw new Error('Failed to fetch item data');
       }
@@ -65,7 +65,7 @@ const InventoryData = () => {
       <Nav />
       <LoadingBar color="#f11946" ref={loadingBarRef} />
       <div className="p-8 bg-slate-300 min-h-screen">
-        <h1 className="text-3xl mb-4 text-center">Inventory Data</h1>
+        <h1 className="text-3xl mb-4 text-center">Inventory Items</h1>
         <div className="flex flex-col md:flex-row md:items-center justify-center mb-4">
           <div className="relative mb-4 md:mb-0 md:mr-4">
             <input
