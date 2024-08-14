@@ -13,6 +13,51 @@ const addSettings = async (req, res) => {     //push data in db of settings
     }
 }
 
+const addDeliveryMethods = async (req, res) => {     // Add or update delivery methods
+  try {
+    const { deliveryMethods } = req.body;
+    const updatedSettings = await Settings.findOneAndUpdate(
+      {},
+      { deliveryMethods },
+      { new: true, upsert: true }
+    );
+    res.status(201).send(updatedSettings);
+  } catch (error) {
+    res.status(400).send(error);
+  }
+};
+
+const getDeliveryMethods = async (req, res) => {      // Fetch delivery methods
+  try {
+    const settings = await Settings.findOne(); // Assuming there is only one settings document
+    if (!settings || !settings.deliveryMethods) {
+      return res.status(404).json({ message: "Delivery methods not found" });
+    }
+    res.json({ deliveryMethods: settings.deliveryMethods });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+const deleteDeliveryMethod = async (req, res) => {  // Delete a specific delivery method
+  try {
+    const settings = await Settings.findOne();
+    if (!settings || !settings.deliveryMethods) {
+      return res.status(404).json({ message: "Delivery methods not found" });
+    }
+    const { index } = req.params;
+    if (index < 0 || index >= settings.deliveryMethods.length) {
+      return res.status(400).json({ message: "Invalid index" });
+    }
+    settings.deliveryMethods.splice(index, 1); // Remove the method at the specified index
+    const updatedSettings = await settings.save();
+    res.json(updatedSettings);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+
 const getSettingsInCustomer = async (req, res) => {      //Fetch data of settings in customer(Payment Terms!)
     try {
       const settings = await Settings.findOne(); // Assuming there is only one settings document
@@ -52,4 +97,14 @@ const deleteSettings = async (req, res) => {  //Deletes one of settings
     }
 }
 
-module.exports = {addSettings,getSettingsInCustomer,deleteSettings, getSettingsInSalesOrder};
+module.exports = {
+  
+  addSettings,
+  getSettingsInCustomer,
+  deleteSettings,
+  getSettingsInSalesOrder,
+  addDeliveryMethods,
+  getDeliveryMethods,
+  deleteDeliveryMethod
+  
+  };  

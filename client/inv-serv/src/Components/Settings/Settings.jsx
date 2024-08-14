@@ -9,6 +9,10 @@ const Settings = () => {
   const [additionalFields, setAdditionalFields] = useState([]);
   const [existingFields, setExistingFields] = useState([]);
 
+  const [existingDeliveryMethods, setExistingDeliveryMethods] = useState([]);
+  const [additionalDeliveryMethods, setAdditionalDeliveryMethods] = useState([]);
+
+
   useEffect(() => {
     fetchExistingSettings();
   }, []);
@@ -26,6 +30,25 @@ const Settings = () => {
     }
   };
 
+  //Fetch existing delivery methods from db
+  useEffect(() => {
+    fetchExistingDeliveryMethods();
+  }, []);
+  
+  const fetchExistingDeliveryMethods = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/delivery-methods');
+      if (!response.ok) {
+        throw new Error('Failed to fetch existing delivery methods');
+      }
+      const existingMethods = await response.json();
+      setExistingDeliveryMethods(existingMethods.deliveryMethods || []);
+    } catch (error) {
+      console.error('Error fetching existing delivery methods:', error.message);
+    }
+  };
+  
+  //For Payment terms
   const handleAddField = () => {
     setAdditionalFields([...additionalFields, '']);
   };
@@ -60,6 +83,41 @@ const Settings = () => {
   };
   
 
+  //For delivery methods
+  const handleAddDeliveryMethod = () => {
+    setAdditionalDeliveryMethods([...additionalDeliveryMethods, '']);
+  };
+  
+  const handleDeliveryMethodInputChange = (index, value) => {
+    const updatedMethods = [...additionalDeliveryMethods];
+    updatedMethods[index] = value;
+    setAdditionalDeliveryMethods(updatedMethods);
+  };
+  
+  const handleDeleteDeliveryMethod = (index) => {
+    const updatedMethods = [...additionalDeliveryMethods];
+    updatedMethods.splice(index, 1);
+    setAdditionalDeliveryMethods(updatedMethods);
+  };
+  
+  const handleDeleteExistingDeliveryMethod = async (index) => {
+    try {
+      const response = await fetch(`http://localhost:5000/api/delivery-methods/delete/${index}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) {
+        throw new Error('Failed to delete delivery method');
+      }
+      console.log('Delivery method deleted successfully');
+      toast.success('Delivery method deleted successfully');
+      fetchExistingDeliveryMethods(); // Refresh the list
+    } catch (error) {
+      console.error('Error deleting delivery method:', error.message);
+    }
+  };
+
+
+  //Form submission for payment terms
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -79,6 +137,30 @@ const Settings = () => {
       fetchExistingSettings();
     } catch (error) {
       console.error('Error saving settings:', error.message);
+    }
+  };
+
+
+  //Form submission for delivery methods
+  const handleDeliverySubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('http://localhost:5000/api/delivery-methods', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ deliveryMethods: existingDeliveryMethods.concat(additionalDeliveryMethods) }),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to save delivery methods');
+      }
+      console.log('Delivery methods saved successfully');
+      toast.success('Delivery methods saved successfully');
+      setAdditionalDeliveryMethods([]);
+      fetchExistingDeliveryMethods();
+    } catch (error) {
+      console.error('Error saving delivery methods:', error.message);
     }
   };
 
@@ -157,7 +239,80 @@ const Settings = () => {
             </div>
           </form>
         </div>
+        <br />    
+        {/* Second function component */}
+        <div className="mx-auto max-w-2xl bg-white p-8 rounded-lg shadow-md">
+          <form onSubmit={handleDeliverySubmit}>
+            <h1 className='font-bold text-center text-xl'>Delivery Method</h1>
+            <br />
+            {existingDeliveryMethods.map((method, index) => (
+              <div key={index} className="mb-4 flex items-center">
+                <label htmlFor={`existingMethod-${index}`} className="block text-gray-700 font-bold mb-2">
+                  Existing Option {index + 1}
+                </label>
+                <input
+                  type="text"
+                  id={`existingMethod-${index}`}
+                  name={`existingMethod-${index}`}
+                  value={method}
+                  readOnly
+                  className="border p-2 rounded w-full ml-4 bg-gray-100"
+                  disabled
+                />
+                <button
+                  type="button"
+                  onClick={() => handleDeleteExistingDeliveryMethod(index)}
+                  className="ml-2 bg-red-500 text-white px-3 py-2 rounded-md hover:bg-red-600 focus:outline-none"
+                >
+                  <RiDeleteBin6Fill />
+                </button>
+              </div>
+            ))}
+            {additionalDeliveryMethods.map((method, index) => (
+              <div key={index + existingDeliveryMethods.length} className="mb-4 flex items-center">
+                <label htmlFor={`additionalMethod-${index}`} className="block text-gray-700 font-bold mb-2">
+                  Additional Option {index + 1}
+                </label>
+                <input
+                  type="text"
+                  id={`additionalMethod-${index}`}
+                  name={`additionalMethod-${index}`}
+                  value={method}
+                  onChange={(e) => handleDeliveryMethodInputChange(index, e.target.value)}
+                  className="border p-2 rounded w-full ml-4"
+                  placeholder="Enter additional field"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleDeleteDeliveryMethod(index)}
+                  className="ml-2 bg-red-500 text-white px-3 py-2 rounded-md hover:bg-red-600 focus:outline-none"
+                >
+                  <RiDeleteBin6Fill />
+                </button>
+              </div>
+            ))}
+            <div className="text-center mb-4">
+              <button
+                type="button"
+                onClick={handleAddDeliveryMethod}
+                className="flex items-center bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600 focus:outline-none"
+              >
+                <AiOutlinePlus className="text-xl" />
+              </button>
+            </div>
+            <div className="text-center">
+              <button
+                type="submit"
+                className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 focus:outline-none"
+              >
+                Save
+              </button>
+            </div>
+          </form>
+        </div><br />
       </div>
+      {/* </div> */}
+      {/* </div> */}
     </>
   );
 };

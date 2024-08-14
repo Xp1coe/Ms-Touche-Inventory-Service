@@ -30,6 +30,12 @@ const Salesorder = () => {
   const [itemSuggestions, setItemSuggestions] = useState([]);
   const [loadingItemSuggestions, setLoadingItemSuggestions] = useState(false);
   const [activeItemIndex, setActiveItemIndex] = useState(null); // Track the index of the item being edited
+  const [deliveryMethods, setDeliveryMethods] = useState([]); //Fetch delivery methods
+  const [salesPersonSuggestions, setSalesPersonSuggestions] = useState([]); 
+  const [loadingSalesPersonSuggestions, setLoadingSalesPersonSuggestions] = useState(false);
+  const [showNoSalesPersonSuggestionsMessage, setShowNoSalesPersonSuggestionsMessage] = useState(false);
+  
+
 
   useEffect(() => {
     if (loadingComplete) {
@@ -248,6 +254,73 @@ const Salesorder = () => {
     setShowNoSuggestionsMessage(false); // Hide "No suggestions found" message
   };
   
+
+  //Fetch sales person 
+  const fetchSalespersonSuggestions = async (value) => {
+    try {
+      setLoadingSalesPersonSuggestions(true);
+      const encodedQuery = encodeURIComponent(value);
+      const response = await fetch(`http://localhost:5000/api/salespersons?query=${encodedQuery}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch salesperson suggestions');
+      }
+      const data = await response.json();
+  
+      const filteredSuggestions = data.filter(salesperson =>
+        salesperson.name.toLowerCase().includes(value.toLowerCase())
+      );
+  
+      setSalesPersonSuggestions(filteredSuggestions);
+      setShowNoSalesPersonSuggestionsMessage(filteredSuggestions.length === 0);
+    } catch (error) {
+      console.error('Error fetching salesperson suggestions:', error);
+      setSalesPersonSuggestions([]);
+    } finally {
+      setLoadingSalesPersonSuggestions(false);
+    }
+  };
+
+  const handleSalespersonChange = (name, value) => {
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  
+    if (name === 'salespersonName' && value.trim() !== '') {
+      fetchSalespersonSuggestions(value);
+    } else {
+      setSalesPersonSuggestions([]);
+      setShowNoSalesPersonSuggestionsMessage(false);
+    }
+  };
+
+  const handleSalespersonSuggestionClick = (name) => {
+    console.log(`Selected Salesperson: ${name}`);
+    setFormData({ ...formData, salespersonName: name });
+    setSalesPersonSuggestions([]);
+    setShowNoSalesPersonSuggestionsMessage(false);
+  };
+
+
+  //Fetch the delivery methods in component
+  useEffect(() => {
+    const fetchDeliveryMethods = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/delivery-methods');
+        if (!response.ok) {
+          throw new Error('Failed to fetch delivery methods');
+        }
+        const data = await response.json();
+        setDeliveryMethods(data.deliveryMethods || []);
+      } catch (error) {
+        console.error('Error fetching delivery methods:', error.message);
+      }
+    };
+
+    fetchDeliveryMethods();
+  }, []);
+
+
   return (
     <>
       <LoadingBar color="#f11946" ref={loadingBarRef} />
@@ -351,39 +424,63 @@ const Salesorder = () => {
 
 
           <div className="mb-4">
-            <label className="block text-gray-700">Delivery Method*</label>
-            <select
-              name="deliveryMethod"
-              value={formData.deliveryMethod}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
-              required
-            >
-              <option value="">Select delivery method</option>
-              <option value="Express">Express</option>
-              <option value="Standard">Standard</option>
-              <option value="Overnight">Overnight</option>
-            </select>
-          </div>
+        <label className="block text-gray-700">Delivery Method*</label>
+        <select
+          name="deliveryMethod"
+          value={formData.deliveryMethod}
+          onChange={handleChange}
+          className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
+          required
+        >
+          <option value="">Select delivery method</option>
+          {deliveryMethods.map((method, index) => (
+            <option key={index} value={method}>
+              {method}
+            </option>
+          ))}
+        </select>
+      </div>
+
+
           <div className="mb-4 relative">
             <label className="block text-gray-700">Sales Person*</label>
             <div className="relative">
               <input
                 type="text"
-                name="salesPerson"
-                value={formData.salesPerson}
+                name="salespersonName"
+                value={formData.salespersonName}
                 onChange={
-                  handleChange
+                  (e) => handleSalespersonChange(e.target.name, e.target.value)
                 }
                 className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 pr-12"
                 placeholder="Enter sales person"
                 required
               />
+              {salesPersonSuggestions.length > 0 && (
+                <ul className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                {salesPersonSuggestions.slice(0,3).map((salesperson, index) => (
+                  <li
+                    key={index}
+                    className="px-3 py-2 cursor-pointer hover:bg-gray-100"
+                    onClick={() => handleSalespersonSuggestionClick(salesperson.name)}
+                  >
+                    {salesperson.name}
+                  </li>
+                ))}
+              </ul>
+              )}
+              {showNoSalesPersonSuggestionsMessage && (
+                <div className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                  <div className="px-3 py-2 text-gray-700">No suggestions found</div>
+                </div>
+              )}
               <Link to="/salesperson">
                 <FiPlus className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-black" />
               </Link>
             </div>
           </div>
+
+
           <h1 className="text-center text-2xl font-mono mb-4">Items List</h1>
           <div className='flex justify-end mb-4'>
             <button type="button" onClick={addItemInput} className="flex items-center gap-2 px-4 py-2 rounded-md bg-blue-500 text-white hover:bg-blue-700 transition ease-in-out duration-500">

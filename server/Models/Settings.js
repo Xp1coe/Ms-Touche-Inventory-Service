@@ -2,7 +2,14 @@ const mongoose = require("mongoose");
 
 // Define the settings schema
 const settingsSchema = new mongoose.Schema({
-  additionalFields: [String], // Assuming additionalFields are strings
+  additionalFields: {
+    type: [String],     //Array to store payment terms
+    default: [],
+  },
+  deliveryMethods: {
+    type: [String], // Array of strings to store delivery methods
+    default: [],
+  },
 });
 
 // Create a Mongoose model for settings
