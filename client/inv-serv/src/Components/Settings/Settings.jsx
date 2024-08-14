@@ -6,11 +6,14 @@ import { AiOutlinePlus } from 'react-icons/ai';
 import { RiDeleteBin6Fill } from "react-icons/ri";
 
 const Settings = () => {
-  const [additionalFields, setAdditionalFields] = useState([]);
+  const [additionalFields, setAdditionalFields] = useState([]);   // Payment terms
   const [existingFields, setExistingFields] = useState([]);
 
-  const [existingDeliveryMethods, setExistingDeliveryMethods] = useState([]);
+  const [existingDeliveryMethods, setExistingDeliveryMethods] = useState([]); //Delivery Methods
   const [additionalDeliveryMethods, setAdditionalDeliveryMethods] = useState([]);
+
+  const [existingUnits, setExistingUnits] = useState([]);   //Units information
+  const [additionalUnits, setAdditionalUnits] = useState([]);
 
 
   useEffect(() => {
@@ -48,6 +51,21 @@ const Settings = () => {
     }
   };
   
+  //Fetch units information
+  const fetchExistingUnits = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/units');
+      if (!response.ok) {
+        throw new Error('Failed to fetch existing units');
+      }
+      const existingUnits = await response.json();
+      setExistingUnits(existingUnits.units || []);
+    } catch (error) {
+      console.error('Error fetching existing units:', error.message);
+    }
+  };
+
+
   //For Payment terms
   const handleAddField = () => {
     setAdditionalFields([...additionalFields, '']);
@@ -117,6 +135,42 @@ const Settings = () => {
   };
 
 
+  // For units 
+
+  const handleAddUnit = () => {
+    setAdditionalUnits([...additionalUnits, '']);
+  };
+
+  const handleUnitInputChange = (index, value) => {
+    const updatedUnits = [...additionalUnits];
+    updatedUnits[index] = value;
+    setAdditionalUnits(updatedUnits);
+  };
+
+  const handleDeleteUnit = (index) => {
+    const updatedUnits = [...additionalUnits];
+    updatedUnits.splice(index, 1);
+    setAdditionalUnits(updatedUnits);
+  };
+
+  const handleDeleteExistingUnit = async (index) => {
+    try {
+      const response = await fetch(`http://localhost:5000/api/units/delete/${index}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) {
+        throw new Error('Failed to delete unit');
+      }
+      console.log('Unit deleted successfully');
+      toast.success('Unit deleted successfully');
+      fetchExistingUnits(); // Refresh the list
+    } catch (error) {
+      console.error('Error deleting unit:', error.message);
+    }
+  };
+
+
+
   //Form submission for payment terms
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -163,6 +217,32 @@ const Settings = () => {
       console.error('Error saving delivery methods:', error.message);
     }
   };
+
+
+  //Form submission for Unit submit
+
+  const handleUnitsSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('http://localhost:5000/api/units', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ units: existingUnits.concat(additionalUnits) }),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to save units');
+      }
+      console.log('Units saved successfully');
+      toast.success('Units saved successfully');
+      setAdditionalUnits([]);
+      fetchExistingUnits();
+    } catch (error) {
+      console.error('Error saving units:', error.message);
+    }
+  };
+
 
   return (
     <>
@@ -240,6 +320,7 @@ const Settings = () => {
           </form>
         </div>
         <br />    
+
         {/* Second function component */}
         <div className="mx-auto max-w-2xl bg-white p-8 rounded-lg shadow-md">
           <form onSubmit={handleDeliverySubmit}>
@@ -310,6 +391,79 @@ const Settings = () => {
             </div>
           </form>
         </div><br />
+
+        {/* Third Component */}
+        <div className="mx-auto max-w-2xl bg-white p-8 rounded-lg shadow-md">
+          <form onSubmit={handleUnitsSubmit}>
+            <h1 className='font-bold text-center text-xl'>Units</h1>
+            <br />
+            {existingUnits.map((unit, index) => (
+              <div key={index} className="mb-4 flex items-center">
+                <label htmlFor={`existingUnit-${index}`} className="block text-gray-700 font-bold mb-2">
+                  Existing Option {index + 1}
+                </label>
+                <input
+                  type="text"
+                  id={`existingUnit-${index}`}
+                  name={`existingUnit-${index}`}
+                  value={unit}
+                  readOnly
+                  className="border p-2 rounded w-full ml-4 bg-gray-100"
+                  disabled
+                />
+                <button
+                  type="button"
+                  onClick={() => handleDeleteExistingUnit(index)}
+                  className="ml-2 bg-red-500 text-white px-3 py-2 rounded-md hover:bg-red-600 focus:outline-none"
+                >
+                  <RiDeleteBin6Fill />
+                </button>
+              </div>
+            ))}
+            {additionalUnits.map((unit, index) => (
+              <div key={index + existingUnits.length} className="mb-4 flex items-center">
+                <label htmlFor={`additionalUnit-${index}`} className="block text-gray-700 font-bold mb-2">
+                  Additional Option {index + 1}
+                </label>
+                <input
+                  type="text"
+                  id={`additionalUnit-${index}`}
+                  name={`additionalUnit-${index}`}
+                  value={unit}
+                  onChange={(e) => handleUnitInputChange(index, e.target.value)}
+                  className="border p-2 rounded w-full ml-4"
+                  placeholder="Enter additional field"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleDeleteUnit(index)}
+                  className="ml-2 bg-red-500 text-white px-3 py-2 rounded-md hover:bg-red-600 focus:outline-none"
+                >
+                  <RiDeleteBin6Fill />
+                </button>
+              </div>
+            ))}
+            <div className="text-center mb-4">
+              <button
+                type="button"
+                onClick={handleAddUnit}
+                className="flex items-center bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600 focus:outline-none"
+              >
+                <AiOutlinePlus className="text-xl" />
+              </button>
+            </div>
+            <div className="text-center">
+              <button
+                type="submit"
+                className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 focus:outline-none"
+              >
+                Save
+              </button>
+            </div>
+          </form>
+        </div><br />
+          
+
       </div>
       {/* </div> */}
       {/* </div> */}

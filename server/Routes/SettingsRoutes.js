@@ -7,12 +7,16 @@ const {
     getSettingsInSalesOrder,
     addDeliveryMethods,
     getDeliveryMethods,
-    deleteDeliveryMethod
+    deleteDeliveryMethod,
+    addUnits,
+    getUnits,
+    deleteUnit
 } = require('../Controllers/SettingsController');
 
 
 router.route("/api/settings").post(addSettings);
 router.route("/api/delivery-methods").post(addDeliveryMethods);
+router.route('/api/units').post(addUnits);
 router.route("/api/settings").get(getSettingsInCustomer);
 router.route("/api/delivery-methods").get(getDeliveryMethods);
 router.route("/api/settings/delete/:id").delete(deleteSettings);
