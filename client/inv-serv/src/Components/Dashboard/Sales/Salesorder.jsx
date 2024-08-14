@@ -456,6 +456,7 @@ const Salesorder = () => {
                 placeholder="Enter sales person"
                 required
               />
+              {loadingSalesPersonSuggestions && <span className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-gray-400">Loading...</span>}
               {salesPersonSuggestions.length > 0 && (
                 <ul className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
                 {salesPersonSuggestions.slice(0,3).map((salesperson, index) => (
