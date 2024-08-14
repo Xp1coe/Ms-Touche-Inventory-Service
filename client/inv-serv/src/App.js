@@ -6,7 +6,8 @@ import Customer from "./Components/Dashboard/Customer/Customer";
 import CustomerData from "./Components/Dashboard/Customer/CustomerData";
 import CustomerDetail from "./Components/Dashboard/Customer/CustomerDetail";
 import AddItem from "./Components/Dashboard/Items/AddItem";
-import InventoryData from "./Components/Dashboard/Items/InventoryItems";
+import InventoryItems from "./Components/Dashboard/Items/InventoryItems";
+import InventoryItemGroup from "./Components/Dashboard/Items/InventoryItemGroup";
 import ItemDetail from "./Components/Dashboard/Items/ItemDetail";
 import Settings from "./Components/Settings/Settings";
 import Salesorder from "./Components/Dashboard/Sales/Salesorder";
@@ -22,6 +23,7 @@ import VendorDetails from "./Components/Dashboard/Purchase/VendorDetails";
 import Purchasedata from "./Components/Dashboard/Purchase/Purchasedata";
 import PurchaseDetail from "./Components/Dashboard/Purchase/PurchaseDetail";
 import SalesPerson from "./Components/Dashboard/Sales/SalesPerson";
+import AddItemGroupForm from "./Components/Dashboard/Items/AddItemGroup";
 
 function App() {
   return (
@@ -33,7 +35,9 @@ function App() {
         <Route path="/customerdata" element={<CustomerData />} />
         <Route path="/customerdetail/:_id" element={<CustomerDetail />} />
         <Route path="/additems" element={<AddItem/>}/>
-        <Route path="/inventory/items" element={<InventoryData/>}/>
+        <Route path="/additemGroup" element={<AddItemGroupForm/>}/>
+        <Route path="/inventory/items" element={<InventoryItems/>}/>
+        <Route path="/inventory/item-groups" element={<InventoryItemGroup/>}/>
         <Route path="/itemdetail/:id" element={<ItemDetail/>}/>
         <Route path="/settings" element={<Settings/>}/>
         <Route path="/salesorder" element={<Salesorder/>} />

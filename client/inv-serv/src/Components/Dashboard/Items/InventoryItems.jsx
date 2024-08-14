@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FiSearch, FiFilter } from 'react-icons/fi';
 import Nav from '../Nav';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import LoadingBar from 'react-top-loading-bar';
 
-const InventoryData = () => {
+const InventoryItems = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -12,6 +12,7 @@ const InventoryData = () => {
   const [selectedFilters, setSelectedFilters] = useState([]);
   const loadingBarRef = useRef(null);
 
+  const navigate = useNavigate();
   useEffect(() => {
     fetchItemData();
   }, []);
@@ -41,6 +42,10 @@ const InventoryData = () => {
     setSearchTerm(event.target.value);
   };
 
+  const handleRowClick = (itemId)=>{
+    navigate(`/itemdetail/${itemId}`)
+  }
+
   const toggleFilterOptions = () => {
     setShowFilterOptions(!showFilterOptions);
   };
@@ -54,10 +59,11 @@ const InventoryData = () => {
     }
   };
 
-  const filteredItems = items.filter((item) => {
-    const matchesSearchTerm = item.itemName.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilters = selectedFilters.length === 0 || selectedFilters.includes(item.category);
-    return matchesSearchTerm && matchesFilters && item.quantity > 0;
+  const filteredItems = items.filter((item, index) => {
+    const itemName = item.itemName || ''; // Default to empty string if undefined
+    const matchesSearchTerm = itemName.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesFilters = selectedFilters.length === 0 || selectedFilters.includes(item.category || ''); // Default to empty string if undefined
+    return matchesSearchTerm && matchesFilters && (item.quantity || 0) > 0; // Default to 0 if undefined
   });
 
   return (
@@ -65,7 +71,7 @@ const InventoryData = () => {
       <Nav />
       <LoadingBar color="#f11946" ref={loadingBarRef} />
       <div className="p-8 bg-slate-300 min-h-screen">
-        <h1 className="text-3xl mb-4 text-center">Inventory Items</h1>
+        <h1 className="text-3xl mb-4 text-center">Inventory Data</h1>
         <div className="flex flex-col md:flex-row md:items-center justify-center mb-4">
           <div className="relative mb-4 md:mb-0 md:mr-4">
             <input
@@ -105,26 +111,41 @@ const InventoryData = () => {
         {loading ? (
           <p>Loading...</p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {filteredItems.map((item) => (
-              <div key={item._id} className="bg-white rounded-lg shadow-md p-4 flex flex-col items-center">
-                <p className="mb-2 text-lg font-semibold">{item.itemName}</p>
-                <img
-                  src={item.image}
-                  alt={item.itemName}
-                  className="w-full h-48 object-cover mb-4 rounded"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = 'https://via.placeholder.com/150'; // Replace with your fallback image URL
-                  }}
-                />
-                <div className="mt-4 flex justify-center p-4">
-                  <Link to={`/itemdetail/${item._id}`} className="bg-blue-500 text-white px-4 py-2 rounded-md ml-2">
-                    View Details
-                  </Link>
-                </div>
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <table className="min-w-full bg-white border border-gray-300">
+              <thead>
+                <tr>
+                  <th className="px-4 py-2 border-b text-left">Sr. No</th>
+                  <th className="px-4 py-2 border-b text-left">Image</th>
+                  <th className="px-4 py-2 border-b text-left">SKU No</th>
+                  <th className="px-4 py-2 border-b text-left">Item Name</th>
+                  <th className="px-4 py-2 border-b text-left">Selling Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredItems.map((item, index) => (
+                    <tr key={item._id}
+                    onClick={() => handleRowClick(item._id)}
+                    className="cursor-pointer hover:bg-gray-100">
+                      <td className="px-4 py-2 border-b">{index + 1}</td>
+                      <td className="px-4 py-2 border-b">
+                        <img
+                          src={item.image}
+                          alt={item.itemName}
+                          className="w-16 h-16 object-cover rounded"
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = 'https://via.placeholder.com/150'; // Replace with your fallback image URL
+                          }}
+                        />
+                      </td>
+                      <td className="px-4 py-2 border-b">{item.sku}</td>
+                      <td className="px-4 py-2 border-b">{item.itemName}</td>
+                      <td className="px-4 py-2 border-b">{item.sellingPrice}</td>
+                    </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
@@ -132,4 +153,4 @@ const InventoryData = () => {
   );
 };
 
-export default InventoryData;
+export default InventoryItems;

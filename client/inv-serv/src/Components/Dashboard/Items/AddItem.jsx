@@ -7,7 +7,7 @@ import QrScanner from 'react-qr-scanner';
 
 function AddItemForm() {
   const [formData, setFormData] = useState({
-    itemType: "goods",
+    itemType: "",
     itemName: "",
     sku: "",
     quantity: "",
@@ -66,7 +66,7 @@ function AddItemForm() {
       }
       // Reset form after successful submission
       setFormData({
-        itemType: "goods",
+        itemType: "",
         itemName: "",
         sku: "",
         quantity: "",
