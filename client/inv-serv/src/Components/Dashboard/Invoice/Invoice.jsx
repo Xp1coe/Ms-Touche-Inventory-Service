@@ -14,9 +14,9 @@ const Invoice = () => {
   const loadingBarRef = useRef(null);
   const [loadingComplete, setLoadingComplete] = useState(false);
   const [formData, setFormData] = useState({
-    vendorName: "",
-    purchaseOrderRef: "",
-    reference: "",
+    customerName: "",
+    salesOrderNumber: "",
+    invoiceOrderNumber: "",
     date: "",
     expectedDeliveryDate: "",
     paymentTerms: "",
@@ -24,7 +24,7 @@ const Invoice = () => {
     items: [],
     totalAmount: 0,
   });
-  const [vendorSuggestions, setVendorSuggestions] = useState([]);
+  const [customerSuggestions, setcustomerSuggestions] = useState([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [newItem, setNewItem] = useState({
     description: "",
@@ -45,51 +45,48 @@ const Invoice = () => {
       [name]: value,
     });
 
-    if (name === "vendorName" && value.trim() !== "") {
+    if (name === "customerName" && value.trim() !== "") {
       try {
         setLoadingSuggestions(true);
         const response = await fetch(
-          `http://localhost:5000/api/vendors?query=${value}`
+          `http://localhost:5000/api/customers?query=${value}`
         );
         if (!response.ok) {
-          throw new Error("Failed to fetch vendor suggestions");
+          throw new Error("Failed to fetch customer suggestions");
         }
         const data = await response.json();
-        const filteredSuggestions = data.filter((vendor) => {
-          const vendorName = vendor.vendorDisplayName.toLowerCase();
+        const filteredSuggestions = data.filter((customer) => {
+          const customerName = customer.customerDisplayName.toLowerCase();
           const inputValue = value.toLowerCase();
-          return vendorName.includes(inputValue);
+          return customerName.includes(inputValue);
         });
 
-        setVendorSuggestions(filteredSuggestions);
+        setcustomerSuggestions(filteredSuggestions);
       } catch (error) {
-        console.error("Error fetching vendor suggestions:", error);
-        setVendorSuggestions([]);
+        console.error("Error fetching customer suggestions:", error);
+        setcustomerSuggestions([]);
       } finally {
         setLoadingSuggestions(false);
       }
     } else {
-      setVendorSuggestions([]);
+      setcustomerSuggestions([]);
     }
   };
 
-
-//changes to be made also create route and mdel and controller for invoice
-
-  const generateOrderNumber = async() => {
+  const generateOrderNumber = async () => {
     let unique = false;
     let newOrderNumber = '';
-    while(!unique){
+    while (!unique) {
       newOrderNumber = `#IO${Math.floor(10000 + Math.random() * 90000)}`;
       const response = await fetch(`http://localhost:5000/api/invoice/checkId/${newOrderNumber}`);
       const data = await response.json();
-      if( !data.exists ){
+      if (!data.exists) {
         unique = true;
       }
     }
     setFormData((prevData) => ({
-      ...formData,
-      purchaseOrderRef: newOrderNumber,
+      ...prevData,
+      salesOrderNumber: newOrderNumber,
     }));
   };
 
@@ -122,12 +119,12 @@ const Invoice = () => {
     }
   };
 
-  const handleVendorClick = (vendorName) => {
+  const handlecustomerClick = (customerName) => {
     setFormData({
       ...formData,
-      vendorName: vendorName,
+      customerName: customerName,
     });
-    setVendorSuggestions([]);
+    setcustomerSuggestions([]);
   };
 
   const handleItemChange = (e, index) => {
@@ -147,7 +144,7 @@ const Invoice = () => {
       items: [...formData.items, newItem],
     });
     setNewItem({
-    description: "",
+      description: "",
       quantity: 1,
       unitPrice: null,
     });
@@ -158,25 +155,24 @@ const Invoice = () => {
       (acc, item) => acc + item.quantity * item.unitPrice,
       0
     );
+    const gst = total * 0.18; // 18% GST
     setFormData((prevFormData) => ({
       ...prevFormData,
-      totalAmount: total,
+      totalAmount: total + gst,
     }));
-  },[formData.items]);
+  }, [formData.items]);
 
   const removeItem = (index) => {
-    console.log("The remove function has been called");
     const updatedItems = formData.items.filter((_, itemIndex) => itemIndex !== index);
     setFormData((prevFormData) => ({
       ...prevFormData,
       items: updatedItems,
     }));
   };
-  
 
   useEffect(() => {
     calculateTotalAmount();
-  }, [formData.items,calculateTotalAmount]);
+  }, [formData.items, calculateTotalAmount]);
 
   return (
     <>
@@ -184,22 +180,29 @@ const Invoice = () => {
       <ToastContainer />
       <Nav />
       <div className="p-8 bg-slate-300 min-h-screen">
-        <h1 className="text-3xl mb-4 text-center font-mono">Invoice</h1>
-          <form
-            className="bg-white p-6 rounded-lg shadow-md max-w-4xl mx-auto"
-            onSubmit={handleSubmit}
-          >
-            <div ref={componentRef} className="p-8 bg-transparent min-h-screen">
+        <h1 className="text-3xl mb-4 text-center">Invoice</h1>
+        <form
+          className="bg-white p-6 rounded-lg shadow-md max-w-4xl mx-auto"
+          onSubmit={handleSubmit}
+        >
+          <div ref={componentRef} className="p-8 bg-transparent min-h-screen">
+            <button
+              type="button"
+              className="mb-4 text-blue-500"
+              onClick={() => window.history.back()}
+            >
+              &lt; Back
+            </button>
             <div className="mb-4 relative">
-              <label className="text-gray-700">Vendor Name*</label>
+              <label className="text-gray-700">Customer Name*</label>
               <div className="relative">
                 <input
                   type="text"
-                  name="vendorName"
-                  value={formData.vendorName}
+                  name="customerName"
+                  value={formData.customerName}
                   onChange={handleChange}
                   className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
-                  placeholder="Enter vendor name"
+                  placeholder="Enter customer name"
                   required
                 />
                 {loadingSuggestions && (
@@ -207,30 +210,47 @@ const Invoice = () => {
                     Loading...
                   </span>
                 )}
-                {vendorSuggestions.length > 0 && (
+                {customerSuggestions.length > 0 && (
                   <ul className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
-                    {vendorSuggestions.map((vendor) => (
+                    {customerSuggestions.map((customer) => (
                       <li
-                        key={vendor._id}
+                        key={customer._id}
                         className="px-3 py-2 cursor-pointer hover:bg-gray-100"
                         onClick={() =>
-                          handleVendorClick(vendor.vendorDisplayName)
+                          handlecustomerClick(customer.customerDisplayName)
                         }
                       >
-                        {vendor.vendorDisplayName}
+                        {customer.customerDisplayName}
                       </li>
                     ))}
                   </ul>
                 )}
-                {vendorSuggestions.length === 0 &&
-                  formData.vendorName.trim() !== "" && (
+                {customerSuggestions.length === 0 &&
+                  formData.customerName.trim() !== "" && (
                     <div className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
                       <div className="px-3 py-2 text-gray-700">
                         No suggestions found
                       </div>
                     </div>
                   )}
-                <Link to="/vendor">
+                <Link to="/customer">
+                  <FiPlus className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-black" />
+                </Link>
+              </div>
+            </div>
+            <div className="mb-4 relative">
+              <label className="text-gray-700">Sales Order#*</label>
+              <div className="relative">
+                <input
+                  type="text"
+                  name="salesOrderNumber"
+                  value={formData.salesOrderNumber}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
+                  placeholder="Enter Sales Order"
+                  required
+                />
+                <Link to="/salesorder">
                   <FiPlus className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-black" />
                 </Link>
               </div>
@@ -240,11 +260,11 @@ const Invoice = () => {
               <div className="relative">
                 <input
                   type="text"
-                  name="purchaseOrderRef"
-                  value={formData.purchaseOrderRef}
+                  name="invoiceOrderNumber"
+                  value={formData.invoiceOrderNumber}
                   onChange={handleChange}
                   className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500 pr-12"
-                  placeholder="Enter purchase order reference"
+                  placeholder="Enter sales order number"
                   required
                 />
                 <IoMdSettings
@@ -254,18 +274,6 @@ const Invoice = () => {
               </div>
             </div>
             <div className="mb-4">
-              <label className="block text-gray-700">Reference#</label>
-              <input
-                type="text"
-                name="reference"
-                value={formData.reference}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
-                placeholder="Enter reference"
-                required
-              />
-            </div>
-            <div className="mb-4">
               <label className="block text-gray-700">Date*</label>
               <input
                 type="date"
@@ -273,39 +281,28 @@ const Invoice = () => {
                 value={formData.date}
                 onChange={handleChange}
                 className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
-                placeholder="Select date"
                 required
               />
             </div>
             <div className="mb-4">
-              <label className="block text-gray-700">
-                Expected Delivery Date*
-              </label>
+              <label className="block text-gray-700">Expected Delivery Date</label>
               <input
                 type="date"
                 name="expectedDeliveryDate"
                 value={formData.expectedDeliveryDate}
                 onChange={handleChange}
                 className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
-                placeholder="Select expected delivery date"
-                required
               />
             </div>
             <div className="mb-4">
-              <label className="block text-gray-700">Payment Terms*</label>
-              <select
+              <label className="block text-gray-700">Payment Terms</label>
+              <input
+                type="text"
                 name="paymentTerms"
                 value={formData.paymentTerms}
                 onChange={handleChange}
                 className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
-                required
-              >
-                <option value="">Select payment terms</option>
-                <option value="Due on Receipt">Due on Receipt</option>
-                <option value="Net 30">Net 30</option>
-                <option value="Net 60">Net 60</option>
-                <option value="Net 90">Net 90</option>
-              </select>
+              />
             </div>
             <div className="mb-4">
               <label className="block text-gray-700">Remarks</label>
@@ -314,137 +311,105 @@ const Invoice = () => {
                 value={formData.remarks}
                 onChange={handleChange}
                 className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
-                placeholder="Enter remarks"
+                rows="3"
               />
             </div>
             <div className="mb-4">
-              <label className="block text-gray-700">Items</label>
-              <table className="w-full mb-4 border-collapse">
-                <thead>
-                  <tr>
-                    <th className="border px-4 py-2">Description</th>
-                    <th className="border px-4 py-2">Quantity</th>
-                    <th className="border px-4 py-2">Unit Price</th>
-                    <th className="border px-4 py-2">Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {formData.items.map((item, index) => (
-                    <tr key={index}>
-                      <td className="border px-4 py-2">
-                        <input
-                          type="text"
-                          name="description"
-                          value={item.description}
-                          onChange={(e) => handleItemChange(e, index)}
-                          className="w-full px-2 py-1 border-none focus:outline-none"
-                          placeholder="Item description"
-                          required
-                        />
-                      </td>
-                      <td className="border px-4 py-2">
-                        <input
-                          type="number"
-                          name="quantity"
-                          value={item.quantity}
-                          onChange={(e) => handleItemChange(e, index)}
-                          className="w-full px-2 py-1 border-none focus:outline-none"
-                          placeholder="Quantity"
-                          min="1"
-                          required
-                        />
-                      </td>
-                      <td className="border px-4 py-2">
-                        <input
-                          type="number"
-                          name="unitPrice"
-                          value={item.unitPrice}
-                          onChange={(e) => handleItemChange(e, index)}
-                          className="w-full px-2 py-1 border-none focus:outline-none"
-                          placeholder="Unit price"
-                          min="0"
-                          step="0.01"
-                          required
-                        />
-                      </td>
-                      <td className="border px-4 py-2">
-                        {(item.quantity * item.unitPrice).toFixed(2)}
-                      </td>
-                      <td className="border px-4 py-2 text-center">
-                        <FaTimes
-                          className="text-red-500 cursor-pointer"
-                          onClick={() => removeItem(index)}
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <div className="flex items-center gap-4">
+              <h2 className="text-lg font-bold mb-2">Items</h2>
+              {formData.items.map((item, index) => (
+                <div key={index} className="flex items-center mb-2">
+                  <input
+                    type="text"
+                    name="description"
+                    value={item.description}
+                    onChange={(e) => handleItemChange(e, index)}
+                    className="w-1/3 px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
+                    placeholder="Description"
+                  />
+                  <input
+                    type="number"
+                    name="quantity"
+                    value={item.quantity}
+                    onChange={(e) => handleItemChange(e, index)}
+                    className="w-1/6 px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
+                    placeholder="Quantity"
+                  />
+                  <input
+                    type="number"
+                    name="unitPrice"
+                    value={item.unitPrice}
+                    onChange={(e) => handleItemChange(e, index)}
+                    className="w-1/6 px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
+                    placeholder="Unit Price"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeItem(index)}
+                    className="ml-2 text-red-500"
+                  >
+                    <FaTimes />
+                  </button>
+                </div>
+              ))}
+              <div className="flex items-center mb-4">
                 <input
                   type="text"
                   name="description"
                   value={newItem.description}
-                  onChange={(e) =>
-                    setNewItem({ ...newItem, description: e.target.value })
-                  }
-                  className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
-                  placeholder="Item description"
+                  onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
+                  className="w-1/3 px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
+                  placeholder="Description"
                 />
                 <input
                   type="number"
                   name="quantity"
                   value={newItem.quantity}
-                  onChange={(e) =>
-                    setNewItem({ ...newItem, quantity: e.target.value })
-                  }
-                  className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
+                  onChange={(e) => setNewItem({ ...newItem, quantity: parseInt(e.target.value, 10) })}
+                  className="w-1/6 px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
                   placeholder="Quantity"
-                  min="1"
                 />
                 <input
                   type="number"
                   name="unitPrice"
                   value={newItem.unitPrice}
-                  onChange={(e) =>
-                    setNewItem({ ...newItem, unitPrice: e.target.value })
-                  }
-                  className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
-                  placeholder="Unit price"
-                  min="0"
-                  step="0.01"
+                  onChange={(e) => setNewItem({ ...newItem, unitPrice: parseFloat(e.target.value) })}
+                  className="w-1/6 px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
+                  placeholder="Unit Price"
                 />
                 <button
                   type="button"
-                  className="bg-blue-500 text-white px-4 py-2 rounded-lg"
                   onClick={addItem}
+                  className="ml-2 text-green-500"
                 >
-                  Add Item
+                  Add
                 </button>
               </div>
             </div>
-            <div className="mb-4">
-              <label className="block text-gray-700">Total Amount</label>
-              <div className="px-4 py-2 border-b-2 border-gray-300">
-                {formData.totalAmount.toFixed(2)}
+            <div className="flex justify-between mb-4">
+              <div className="w-1/2">
+                <h2 className="text-lg font-bold mb-2">Total Amount:</h2>
+                <p className="text-xl font-semibold">
+                  ₹{formData.totalAmount.toFixed(2)}
+                </p>
+              </div>
+              <div className="w-1/2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className="px-4 py-2 bg-green-500 hover:bg-green-700 text-white font-bold rounded"
+                >
+                  Print
+                </button>
+                <button
+                  type="submit"
+                  className="ml-4 px-4 py-2 bg-blue-500 hover:bg-blue-700 text-white font-bold rounded"
+                >
+                  Save
+                </button>
               </div>
             </div>
-            </div>
-            <button
-              type="submit"
-              onClick={handleSubmit}
-              className="bg-blue-500 flex justify-center items-center gap-2 text-white px-4 py-2 rounded-lg w-full mt-4"
-            >
-              Send Invoice
-            </button>
-            <button
-              type="Print"
-              onClick={handlePrint}
-              className="bg-green-500 flex justify-center items-center gap-2 text-white px-4 py-2 rounded-lg w-full mt-4"
-            >
-              Download as PDF
-            </button>
-          </form>
+          </div>
+        </form>
       </div>
     </>
   );

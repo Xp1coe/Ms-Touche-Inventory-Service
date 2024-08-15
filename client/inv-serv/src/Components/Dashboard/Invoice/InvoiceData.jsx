@@ -73,7 +73,7 @@ const InvoiceData = () => {
             </div>
             <FiFilter className="ml-4 text-gray-600 text-xl cursor-pointer" />
           </div>
-          <h1 className="text-3xl mb-4 font-mono text-center">Invoice Data</h1>
+          <h1 className="text-3xl mb-4 text-center">Invoice Data</h1>
           {loading ? (
             <p className="text-center">Loading invoice data...</p>
           ) : (
