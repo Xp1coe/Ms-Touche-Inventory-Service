@@ -34,4 +34,45 @@ const getSalesOrdersById = async (req, res) => {   //Fetching sales orders by id
     }
 }
 
-module.exports = {addSalesData,getSalesOrders,getSalesOrdersById};
+
+const getSalesOrderIdByRef = async (req, res) => {
+  try {
+      const { salesOrderRef } = req.params;
+      if (!salesOrderRef) {
+          return res.status(400).json({ error: 'Sales order reference is required' });
+      }
+      const salesOrder = await Salesorder.findOne({ salesOrderRef }, '_id');
+      if (!salesOrder) {
+          return res.status(404).json({ error: 'Sales order not found' });
+      }
+      res.status(200).json({ id: salesOrder._id });
+  } catch (error) {
+      console.error('Error fetching sales order ID:', error);
+      res.status(500).json({ error: error.message });
+  }
+};
+
+// Fetch sales order details by sales order ID
+const getSalesOrderDetailsById = async (req, res) => {
+  try {
+      const { id } = req.params;
+      const salesOrder = await Salesorder.findById(id);
+      if (!salesOrder) {
+          return res.status(404).json({ error: 'Sales order not found' });
+      }
+      res.status(200).json(salesOrder);
+  } catch (error) {
+      console.error('Error fetching sales order details:', error);
+      res.status(500).json({ error: error.message });
+  }
+};
+
+
+module.exports = {
+    addSalesData,
+    getSalesOrders,
+    getSalesOrdersById,
+    getSalesOrderIdByRef,
+    getSalesOrderDetailsById,
+};
+

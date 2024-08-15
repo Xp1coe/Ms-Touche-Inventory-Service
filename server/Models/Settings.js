@@ -10,6 +10,10 @@ const settingsSchema = new mongoose.Schema({
     type: [String], // Array of strings to store delivery methods
     default: [],
   },
+  units: {
+    type: [String],
+    default: [],
+  }
 });
 
 // Create a Mongoose model for settings

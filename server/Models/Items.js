@@ -6,6 +6,7 @@ const itemSchema = new mongoose.Schema({
     sku: String,
     quantity: Number,
     unit: String,
+    costPrice: Number,
     sellingPrice: Number,
     stock: Number,
     category: String,

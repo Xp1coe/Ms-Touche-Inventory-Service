@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState , useEffect} from "react";
 import Nav from "../Nav";
 import { BsQrCodeScan } from "react-icons/bs";
 import { ToastContainer, toast } from 'react-toastify';
@@ -17,7 +17,29 @@ function AddItemForm() {
     category: "",
     image: null,
   });
+
+
   const [showScanner, setShowScanner] = useState(false);
+  const [units, setUnits] = useState([]);
+
+
+  useEffect(() => {
+    const fetchUnits = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/units');
+        if (!response.ok) {
+          throw new Error('Failed to fetch units');
+        }
+        const data = await response.json();
+        setUnits(data.units);
+      } catch (error) {
+        console.error('Error fetching units:', error.message);
+      }
+    };
+    
+    fetchUnits();
+  }, []);
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -211,6 +233,8 @@ function AddItemForm() {
                   required
                 />
               </div>
+
+
               <div className="flex-1">
                 <label htmlFor="unit" className="block text-lg">Unit</label>
                 <select
@@ -229,6 +253,7 @@ function AddItemForm() {
                 </select>
               </div>
             </div>
+
 
             <div>
               <label htmlFor="sellingPrice" className="block text-lg">Selling Price*</label>

@@ -24,6 +24,8 @@ const Invoice = () => {
     items: [],
     totalAmount: 0,
   });
+
+
   const [customerSuggestions, setcustomerSuggestions] = useState([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [newItem, setNewItem] = useState({
@@ -32,11 +34,14 @@ const Invoice = () => {
     unitPrice: null,
   });
 
+
   useEffect(() => {
     if (loadingComplete) {
       loadingBarRef.current && loadingBarRef.current.complete();
     }
   }, [loadingComplete]);
+
+
 
   const handleChange = async (e) => {
     const { name, value } = e.target;
@@ -44,6 +49,12 @@ const Invoice = () => {
       ...formData,
       [name]: value,
     });
+
+    console.log(name, value);
+    
+    if (name === "salesOrderNumber" && value.trim() !== "") {   //Handle the sales order number to auto fetch data
+      fetchSalesOrderDetails(value); 
+    }
 
     if (name === "customerName" && value.trim() !== "") {
       try {
@@ -73,6 +84,8 @@ const Invoice = () => {
     }
   };
 
+
+
   const generateOrderNumber = async () => {
     let unique = false;
     let newOrderNumber = '';
@@ -86,13 +99,47 @@ const Invoice = () => {
     }
     setFormData((prevData) => ({
       ...prevData,
-      salesOrderNumber: newOrderNumber,
+      invoiceOrderNumber: newOrderNumber,
     }));
   };
+
+  //Fetch Sales Order details in the invoice
+  const fetchSalesOrderDetails = async (salesOrderRef) => {
+    try {
+        // Fetch the MongoDB ID using the sales order reference
+        const idResponse = await fetch(`http://localhost:5000/api/sales/id/${salesOrderRef}`);
+        if (!idResponse.ok) {
+            throw new Error('Sales order ID not found');
+        }
+        const { id } = await idResponse.json();
+
+        // Fetch the sales order details using the MongoDB ID
+        const detailsResponse = await fetch(`http://localhost:5000/api/sales/details/${id}`);
+        if (!detailsResponse.ok) {
+            throw new Error('Sales order details not found');
+        }
+        const data = await detailsResponse.json();
+
+        // Set the form data with the specific fields from the backend response
+        setFormData({
+            customerName: data.customerName,
+            salesOrderNumber: data.salesOrderRef,
+            date: data.salesOrderDate,
+            expectedDeliveryDate: data.expectedShipmentDate,
+            paymentTerms: data.paymentTerms,
+            items: data.items,
+            totalAmount: calculateTotalAmount(data.items),
+        });
+    } catch (error) {
+        console.error('Error fetching sales order details:', error);
+    }
+};
 
   const handlePrint = useReactToPrint({
     content: () => componentRef.current,
   });
+
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -119,6 +166,8 @@ const Invoice = () => {
     }
   };
 
+
+
   const handlecustomerClick = (customerName) => {
     setFormData({
       ...formData,
@@ -126,6 +175,7 @@ const Invoice = () => {
     });
     setcustomerSuggestions([]);
   };
+
 
   const handleItemChange = (e, index) => {
     const { name, value } = e.target;
@@ -137,6 +187,7 @@ const Invoice = () => {
       items: updatedItems,
     });
   };
+
 
   const addItem = () => {
     setFormData({
@@ -150,6 +201,7 @@ const Invoice = () => {
     });
   };
 
+
   const calculateTotalAmount = useCallback(() => {
     const total = formData.items.reduce(
       (acc, item) => acc + item.quantity * item.unitPrice,
@@ -162,6 +214,7 @@ const Invoice = () => {
     }));
   }, [formData.items]);
 
+
   const removeItem = (index) => {
     const updatedItems = formData.items.filter((_, itemIndex) => itemIndex !== index);
     setFormData((prevFormData) => ({
@@ -170,10 +223,13 @@ const Invoice = () => {
     }));
   };
 
+
   useEffect(() => {
     calculateTotalAmount();
   }, [formData.items, calculateTotalAmount]);
 
+  
+  
   return (
     <>
       <LoadingBar color="#f11946" ref={loadingBarRef} />
@@ -204,6 +260,7 @@ const Invoice = () => {
                   className="w-full px-4 py-2 border-b-2 border-gray-300 focus:outline-none focus:border-blue-500"
                   placeholder="Enter customer name"
                   required
+                  readOnly
                 />
                 {loadingSuggestions && (
                   <span className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-gray-400">

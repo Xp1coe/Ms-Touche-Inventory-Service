@@ -2,9 +2,9 @@ const mongoose = require('mongoose');
 
 // Define the invoice schema
 const invoiceSchema = new mongoose.Schema({
-    vendorName: String,
-    purchaseOrderRef: String,
-    reference: String,
+    customerName: String,
+    salesOrderNumber: String,
+    invoiceOrderNumber: String,
     date: Date,
     expectedDeliveryDate: Date,
     paymentTerms: String,

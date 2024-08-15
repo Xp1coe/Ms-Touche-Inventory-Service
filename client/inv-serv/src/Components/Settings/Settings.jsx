@@ -18,6 +18,7 @@ const Settings = () => {
 
   useEffect(() => {
     fetchExistingSettings();
+    fetchExistingUnits();
   }, []);
 
   const fetchExistingSettings = async () => {
@@ -395,7 +396,7 @@ const Settings = () => {
         {/* Third Component */}
         <div className="mx-auto max-w-2xl bg-white p-8 rounded-lg shadow-md">
           <form onSubmit={handleUnitsSubmit}>
-            <h1 className='font-bold text-center text-xl'>Units</h1>
+            <h1 className='font-bold text-center text-xl'>Payment Terms</h1>
             <br />
             {existingUnits.map((unit, index) => (
               <div key={index} className="mb-4 flex items-center">
@@ -423,7 +424,7 @@ const Settings = () => {
             {additionalUnits.map((unit, index) => (
               <div key={index + existingUnits.length} className="mb-4 flex items-center">
                 <label htmlFor={`additionalUnit-${index}`} className="block text-gray-700 font-bold mb-2">
-                  Additional Option {index + 1}
+                  Additional Unit  {index + 1}
                 </label>
                 <input
                   type="text"
@@ -432,7 +433,7 @@ const Settings = () => {
                   value={unit}
                   onChange={(e) => handleUnitInputChange(index, e.target.value)}
                   className="border p-2 rounded w-full ml-4"
-                  placeholder="Enter additional field"
+                  placeholder="Enter additional unit"
                 />
                 <button
                   type="button"
@@ -461,10 +462,9 @@ const Settings = () => {
               </button>
             </div>
           </form>
+        </div>
         </div><br />
-          
-
-      </div>
+        
       {/* </div> */}
       {/* </div> */}
     </>
