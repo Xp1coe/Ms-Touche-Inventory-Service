@@ -5,6 +5,25 @@
   font-family: Inter;
   src: url('../public/Inter_18pt-Regular.ttf');
 }
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  box-shadow: inset 0 0 5px none; 
+  background-color: #b1b9c3;
+}
+ 
+/* Handle */
+::-webkit-scrollbar-thumb {
+  background: #273445; 
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+  background: #1f2937bf; 
+}
 @keyframes scanLine {
     0% {
       top: 0%;

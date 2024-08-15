@@ -219,10 +219,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { MdDelete } from "react-icons/md";
 import Nav from '../Nav';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { Box, Button, Card, CardContent, Typography, IconButton, TextField, FormControl, InputLabel, Select, MenuItem } from '@mui/material';
+import { Delete as DeleteIcon, Edit as EditIcon } from '@mui/icons-material';
 
 const ItemDetail = () => {
     const { id } = useParams();
@@ -255,7 +256,7 @@ const ItemDetail = () => {
     };
 
     const handleDelete = async (_id) => {
-        const confirmDel = window.confirm("Are You Sure You Want to Delete");
+        const confirmDel = window.confirm('Are You Sure You Want to Delete');
         if (confirmDel) {
             try {
                 const response = await fetch(`http://localhost:5000/api/items/${_id}`, {
@@ -264,7 +265,7 @@ const ItemDetail = () => {
                 if (!response.ok) {
                     throw new Error('Failed to delete item');
                 }
-                navigate('/inventory');
+                navigate('/inventory/items', { state: { deleted: true } });
             } catch (error) {
                 console.error('Error:', error.message);
             }
@@ -296,9 +297,14 @@ const ItemDetail = () => {
         return (
             <>
                 <Nav />
-                <div className="p-8 bg-slate-300 min-h-screen">
-                    <h1 className="text-3xl mb-4 text-center">Loading...</h1>
-                </div>
+                <Box p={4} bgcolor="background.default" minHeight="100vh">
+                    <Button variant="outlined" onClick={() => navigate(-1)} sx={{ mb: 4 }}>
+                        Back
+                    </Button>
+                    <Typography variant="h4" align="center">
+                        Loading...
+                    </Typography>
+                </Box>
             </>
         );
     }
@@ -307,9 +313,14 @@ const ItemDetail = () => {
         return (
             <>
                 <Nav />
-                <div className="p-8 bg-slate-300 min-h-screen">
-                    <h1 className="text-3xl mb-4 text-center">Item not found</h1>
-                </div>
+                <Box p={4} bgcolor="background.default" minHeight="100vh">
+                    <Button variant="outlined" onClick={() => navigate(-1)} sx={{ mb: 4 }}>
+                        Back
+                    </Button>
+                    <Typography variant="h4" align="center">
+                        Item not found
+                    </Typography>
+                </Box>
             </>
         );
     }
@@ -317,167 +328,132 @@ const ItemDetail = () => {
     return (
         <>
             <Nav />
-            <div className="p-8 bg-slate-300 min-h-screen flex justify-center">
-                <div className="bg-white rounded-lg shadow-md p-8 flex gap-8 max-w-4xl">
-                    {/* Left Side - Item Details */}
-                    <div className="w-2/3 flex-row">
-                        <h1 className="text-3xl mb-4">{item.itemName}</h1>
+            <Button variant="outlined" onClick={() => navigate(-1)} sx={{ mx: 4, marginTop: 4 }}>
+                Back
+            </Button>
+            <Box px={8} py={4} bgcolor="background.default" minHeight="100vh" display="flex" justifyContent="center">
+                <Card sx={{ display: 'flex', maxWidth: "60%", width: '100%', borderRadius: 2 }}>
+                    <CardContent sx={{ flex: 2 }}>
+                        <Typography variant="h4" gutterBottom>
+                            {item.itemName}
+                        </Typography>
                         {!editing ? (
                             <>
-                                <p><strong>Item Type:</strong> {item.itemType}</p>
-                                <p><strong>Inventory Items:</strong> {item.itemName}</p>
-                                <p><strong>SKU:</strong> {item.sku}</p>
-                                <p><strong>Unit:</strong> {item.unit}</p>
-                                <p><strong>Category:</strong> {item.category}</p>
+                                <Typography variant="body1"><strong>Item Type:</strong> {item.itemType}</Typography>
+                                <Typography variant="body1"><strong>Inventory Items:</strong> {item.itemName}</Typography>
+                                <Typography variant="body1"><strong>SKU:</strong> {item.sku}</Typography>
+                                <Typography variant="body1"><strong>Unit:</strong> {item.unit}</Typography>
+                                <Typography variant="body1"><strong>Category:</strong> {item.category}</Typography>
                                 
-                                <h2 className="text-2xl mt-6 mb-2">Purchase Information</h2>
-                                <p><strong>Cost Price:</strong> ₹110.00</p>
-                                <p><strong>Purchase Account:</strong> Cost of Goods Sold</p>
+                                <Typography variant="h6" mt={4}>Purchase Information</Typography>
+                                <Typography variant="body1"><strong>Cost Price:</strong> ₹{item.costPrice}</Typography>
+                                <Typography variant="body1"><strong>Purchase Account:</strong> {item.purchaseAccount}</Typography>
 
-                                <h2 className="text-2xl mt-6 mb-2">Sales Information</h2>
-                                <p><strong>Selling Price:</strong>₹{item.sellingPrice}</p>
-                                <p><strong>Sales Account:</strong> Sales</p>
+                                <Typography variant="h6" mt={4}>Sales Information</Typography>
+                                <Typography variant="body1"><strong>Selling Price:</strong> ₹{item.sellingPrice}</Typography>
+                                <Typography variant="body1"><strong>Sales Account:</strong> {item.salesAccount}</Typography>
 
-                                <div className="mt-4 flex justify-start gap-4">
-                                    <button className="bg-red-500 text-white px-4 py-2 rounded-md flex items-center" onClick={() => handleDelete(item._id)}>
-                                        <MdDelete />
-                                    </button>
-                                    <button onClick={handleEditClick} className="bg-blue-500 text-white px-4 py-2 rounded-md">
+                                <Box mt={2} display="flex" alignItems="center" justifyContent="center" gap={6}>
+                                    <IconButton color="error" onClick={() => handleDelete(item._id)}>
+                                        <DeleteIcon />
+                                    </IconButton>
+                                    <Button variant="contained" color="primary" startIcon={<EditIcon />} onClick={handleEditClick}>
                                         Edit Info
-                                    </button>
-                                </div>
+                                    </Button>
+                                </Box>
                             </>
                         ) : (
-                            <>
-                                <div className="mb-4">
-                                    {/* <label className="block text-gray-700 text-sm font-bold mb-2">Item Type:</label>
-                                    <input
-                                        type="text"
+                            <Box>
+                                <FormControl fullWidth margin="normal">
+                                    <InputLabel>Item Type</InputLabel>
+                                    <Select
                                         value={item.itemType}
                                         onChange={(e) => setItem({ ...item, itemType: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
-                                    /> */}
-                                    <div className="md:flex-1">
-                                    <label htmlFor="itemType" className="block text-lg">Item Type</label>
-                                    <div className="flex items-center space-x-4 mb-6">
-                                    <div className="flex items-center">
-                                        <input
-                                        type="radio"
-                                        value="goods"
-                                        id="itemTypeGoods"
-                                        name="itemType"
-                                        className="mr-2"
-                                        checked={item.itemType === 'goods'}
-                                        onChange={(e) => setItem({ ...item, itemType: e.target.value })}
-                                        />
-                                        <label htmlFor="itemTypeGoods">Goods</label>
-                                    </div>
-                                    <div className="flex items-center">
-                                        <input
-                                        type="radio"
-                                        value="services"
-                                        id="itemTypeServices"
-                                        name="itemType"
-                                        className="mr-2"
-                                        checked={item.itemType === 'services'}
-                                        onChange={(e) => setItem({ ...item, itemType: e.target.value })}
-                                        />
-                                        <label htmlFor="itemTypeServices">Services</label>
-                                    </div>
-                                    </div>
-                                </div>
-                                </div>
-                                <div className="mb-4">
-                                    <label className="block text-gray-700 text-sm font-bold mb-2">Inventory Items:</label>
-                                    <input
-                                        type="text"
-                                        value={item.itemName}
-                                        onChange={(e) => setItem({ ...item, itemName: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
-                                    />
-                                </div>
-                                <div className="mb-4">
-                                    <label className="block text-gray-700 text-sm font-bold mb-2">SKU:</label>
-                                    <input
-                                        type="text"
-                                        value={item.sku}
-                                        onChange={(e) => setItem({ ...item, sku: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
-                                    />
-                                </div>
-                                <div className="mb-4">
-                                    <label className="block text-gray-700 text-sm font-bold mb-2">Unit:</label>
-                                    <input
-                                        type="text"
-                                        value={item.unit}
-                                        onChange={(e) => setItem({ ...item, unit: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
-                                    />
-                                </div>
-                                <div className="mb-4">
-                                    <label className="block text-gray-700 text-sm font-bold mb-2">Cost Price:</label>
-                                    <input
-                                        type="number"
-                                        value={item.costPrice}
-                                        onChange={(e) => setItem({ ...item, costPrice: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
-                                    />
-                                </div>
-                                <div className="mb-4">
-                                    <label className="block text-gray-700 text-sm font-bold mb-2">Purchase Account:</label>
-                                    <input
-                                        type="text"
-                                        value={item.purchaseAccount}
-                                        onChange={(e) => setItem({ ...item, purchaseAccount: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
-                                    />
-                                </div>
-                                <div className="mb-4">
-                                    <label className="block text-gray-700 text-sm font-bold mb-2">Selling Price:</label>
-                                    <input
-                                        type="number"
-                                        value={item.sellingPrice}
-                                        onChange={(e) => setItem({ ...item, sellingPrice: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
-                                    />
-                                </div>
-                                <div className="mb-4">
-                                    <label className="block text-gray-700 text-sm font-bold mb-2">Sales Account:</label>
-                                    <input
-                                        type="text"
-                                        value={item.salesAccount}
-                                        onChange={(e) => setItem({ ...item, salesAccount: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
-                                    />
-                                </div>
-                                <div className="flex justify-start gap-4">
-                                    <button
-                                        onClick={handleSaveChanges}
-                                        className="bg-green-500 text-white px-4 py-2 rounded-md mt-4"
                                     >
+                                        <MenuItem value="goods">Goods</MenuItem>
+                                        <MenuItem value="services">Services</MenuItem>
+                                    </Select>
+                                </FormControl>
+                                <TextField
+                                    label="Inventory Items"
+                                    variant="outlined"
+                                    value={item.itemName}
+                                    onChange={(e) => setItem({ ...item, itemName: e.target.value })}
+                                    fullWidth
+                                    margin="normal"
+                                />
+                                <TextField
+                                    label="SKU"
+                                    variant="outlined"
+                                    value={item.sku}
+                                    onChange={(e) => setItem({ ...item, sku: e.target.value })}
+                                    fullWidth
+                                    margin="normal"
+                                />
+                                <TextField
+                                    label="Unit"
+                                    variant="outlined"
+                                    value={item.unit}
+                                    onChange={(e) => setItem({ ...item, unit: e.target.value })}
+                                    fullWidth
+                                    margin="normal"
+                                />
+                                <TextField
+                                    label="Cost Price"
+                                    type="number"
+                                    variant="outlined"
+                                    value={item.costPrice}
+                                    onChange={(e) => setItem({ ...item, costPrice: e.target.value })}
+                                    fullWidth
+                                    margin="normal"
+                                />
+                                <TextField
+                                    label="Purchase Account"
+                                    variant="outlined"
+                                    value={item.purchaseAccount}
+                                    onChange={(e) => setItem({ ...item, purchaseAccount: e.target.value })}
+                                    fullWidth
+                                    margin="normal"
+                                />
+                                <TextField
+                                    label="Selling Price"
+                                    type="number"
+                                    variant="outlined"
+                                    value={item.sellingPrice}
+                                    onChange={(e) => setItem({ ...item, sellingPrice: e.target.value })}
+                                    fullWidth
+                                    margin="normal"
+                                />
+                                <TextField
+                                    label="Sales Account"
+                                    variant="outlined"
+                                    value={item.salesAccount}
+                                    onChange={(e) => setItem({ ...item, salesAccount: e.target.value })}
+                                    fullWidth
+                                    margin="normal"
+                                />
+                                <Box mt={2} display="flex" gap={2}>
+                                    <Button variant="contained" color="success" onClick={handleSaveChanges}>
                                         Save Changes
-                                    </button>
-                                    <button
-                                        onClick={handleEditClick}
-                                        className="bg-gray-500 text-white px-4 py-2 rounded-md mt-4"
-                                    >
+                                    </Button>
+                                    <Button variant="outlined" color="secondary" onClick={handleEditClick}>
                                         Cancel
-                                    </button>
-                                </div>
-                            </>
+                                    </Button>
+                                </Box>
+                            </Box>
                         )}
-                    </div>
-
-                    {/* Right Side - Item Image */}
-                    <div className="w-1/3 h-full flex justify-center items-top mt-16">
+                    </CardContent>
+                    <Box
+                        sx={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', p: 2 }}
+                    >
                         <img
                             src={item.image}
                             alt={item.itemName}
-                            className="w-full h-1/2 object-cover rounded-lg"
+                            style={{ width: '100%', height: 'auto', borderRadius: '8px' }}
                         />
-                    </div>
-                </div>
-            </div>
+                    </Box>
+                </Card>
+            </Box>
             <ToastContainer />
         </>
     );
