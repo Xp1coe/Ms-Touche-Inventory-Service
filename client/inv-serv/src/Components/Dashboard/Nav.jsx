@@ -83,9 +83,6 @@ const Nav = () => {
                         <MenuItem onClick={handleNotificationsClose}>Notification 3</MenuItem>
                         <MenuItem onClick={handleNotificationsClose}>Notification 4</MenuItem>
                     </Menu>
-                    <IconButton color="inherit">
-                            <SettingsIcon />
-                        </IconButton>
                     {/* Profile Icon */}
                     <IconButton color="inherit" onClick={handleProfileClick}>
                         <Avatar>
