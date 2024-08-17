@@ -35,35 +35,34 @@ const getSalesOrdersById = async (req, res) => {   //Fetching sales orders by id
 }
 
 
-const getSalesOrderIdByRef = async (req, res) => {
+const getSalesOrderIdByRef = async (req, res) => { 
+  const salesOrderRef = req.params;
+
   try {
-      const { salesOrderRef } = req.params;
-      if (!salesOrderRef) {
-          return res.status(400).json({ error: 'Sales order reference is required' });
-      }
-      const salesOrder = await Salesorder.findOne({ salesOrderRef }, '_id');
-      if (!salesOrder) {
-          return res.status(404).json({ error: 'Sales order not found' });
-      }
-      res.status(200).json({ id: salesOrder._id });
+    const salesOrder = await Salesorder.findOne({ salesOrderRef });
+    if (!salesOrder) {
+      return res.status(404).json({ message: "Sales order not found" });
+    }
+
+    res.status(200).json({ id: salesOrder._id });
   } catch (error) {
-      console.error('Error fetching sales order ID:', error);
-      res.status(500).json({ error: error.message });
+    res.status(500).json({ message: "Error fetching sales order ID", error });
   }
 };
 
 // Fetch sales order details by sales order ID
 const getSalesOrderDetailsById = async (req, res) => {
+  const { id } = req.params;
+
   try {
-      const { id } = req.params;
-      const salesOrder = await Salesorder.findById(id);
-      if (!salesOrder) {
-          return res.status(404).json({ error: 'Sales order not found' });
-      }
-      res.status(200).json(salesOrder);
+    const salesOrder = await Salesorder.findById(id);
+    if (!salesOrder) {
+      return res.status(404).json({ message: "Sales order not found" });
+    }
+
+    res.status(200).json(salesOrder);
   } catch (error) {
-      console.error('Error fetching sales order details:', error);
-      res.status(500).json({ error: error.message });
+    res.status(500).json({ message: "Error fetching sales order details", error });
   }
 };
 
@@ -73,6 +72,6 @@ module.exports = {
     getSalesOrders,
     getSalesOrdersById,
     getSalesOrderIdByRef,
-    getSalesOrderDetailsById,
+    getSalesOrderDetailsById
 };
 

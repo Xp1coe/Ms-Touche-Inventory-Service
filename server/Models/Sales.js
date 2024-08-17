@@ -2,7 +2,11 @@ const mongoose = require("mongoose");
 
 const salesOrderSchema = new mongoose.Schema({
   customerName: String,
-  salesOrderRef: String,
+  salesOrderRef: {
+    type: String, // Ensure this matches the type used in your query
+    required: true,
+    unique: true,
+  },
   salesOrderDate: Date,
   expectedShipmentDate: Date,
   paymentTerms: String,

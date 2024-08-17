@@ -33,6 +33,8 @@ const Invoice = () => {
     quantity: 1,
     unitPrice: null,
   });
+  const [salesOrderSuggestions, setSalesOrderSuggestions] = useState([]); // New State for sales order suggestions
+  const [loadingSalesOrderSuggestions, setLoadingSalesOrderSuggestions] = useState(false); // Loading state
 
 
   useEffect(() => {
@@ -53,7 +55,7 @@ const Invoice = () => {
     console.log(name, value);
     
     if (name === "salesOrderNumber" && value.trim() !== "") {   //Handle the sales order number to auto fetch data
-      fetchSalesOrderDetails(value); 
+      fetchSalesOrderSuggestions(value);
     }
 
     if (name === "customerName" && value.trim() !== "") {
@@ -84,6 +86,29 @@ const Invoice = () => {
     }
   };
 
+ // Fetch Sales Order suggestions based on input
+ const fetchSalesOrderSuggestions = async (query) => {
+  try {
+    setLoadingSalesOrderSuggestions(true);
+    const response = await fetch(`http://localhost:5000/api/sales?query=${query}`);
+    if (!response.ok) {
+      throw new Error("Failed to fetch sales order suggestions");
+    }
+    const data = await response.json();
+    const filteredSuggestions = data.filter((order) => {
+      const salesOrderRef = order.salesOrderRef.toLowerCase();
+      const inputValue = query.toLowerCase();
+      return salesOrderRef.includes(inputValue);
+    });
+
+    setSalesOrderSuggestions(filteredSuggestions);
+  } catch (error) {
+    console.error("Error fetching sales order suggestions:", error);
+    setSalesOrderSuggestions([]);
+  } finally {
+    setLoadingSalesOrderSuggestions(false);
+  }
+};
 
 
   const generateOrderNumber = async () => {
@@ -106,34 +131,38 @@ const Invoice = () => {
   //Fetch Sales Order details in the invoice
   const fetchSalesOrderDetails = async (salesOrderRef) => {
     try {
-        // Fetch the MongoDB ID using the sales order reference
-        const idResponse = await fetch(`http://localhost:5000/api/sales/id/${salesOrderRef}`);
-        if (!idResponse.ok) {
-            throw new Error('Sales order ID not found');
-        }
-        const { id } = await idResponse.json();
+      // const salesOrderRefStr = String(salesOrderRef);
+      // console.log(typeof(salesOrderRefStr));
+      console.log(typeof(salesOrderRef));
+      
+      
+      const idResponse = await fetch(`http://localhost:5000/api/sales/id/${salesOrderRef}`);
+      if (!idResponse.ok) {
+        throw new Error("Sales order ID not found");
+      }
+      const { id } = await idResponse.json();
+      console.log(id);
+      
+      const detailsResponse = await fetch(`http://localhost:5000/api/sales/details/${id}`);
+      if (!detailsResponse.ok) {
+        throw new Error("Sales order details not found");
+      }
+      const data = await detailsResponse.json();
 
-        // Fetch the sales order details using the MongoDB ID
-        const detailsResponse = await fetch(`http://localhost:5000/api/sales/details/${id}`);
-        if (!detailsResponse.ok) {
-            throw new Error('Sales order details not found');
-        }
-        const data = await detailsResponse.json();
-
-        // Set the form data with the specific fields from the backend response
-        setFormData({
-            customerName: data.customerName,
-            salesOrderNumber: data.salesOrderRef,
-            date: data.salesOrderDate,
-            expectedDeliveryDate: data.expectedShipmentDate,
-            paymentTerms: data.paymentTerms,
-            items: data.items,
-            totalAmount: calculateTotalAmount(data.items),
-        });
+      setFormData({
+        customerName: data.customerName,
+        salesOrderNumber: data.salesOrderRef,
+        date: data.salesOrderDate,
+        expectedDeliveryDate: data.expectedShipmentDate,
+        paymentTerms: data.paymentTerms,
+        items: data.items,
+        totalAmount: calculateTotalAmount(data.items),
+      });
     } catch (error) {
-        console.error('Error fetching sales order details:', error);
+      console.error("Error fetching sales order details:", error);
     }
-};
+  };
+
 
   const handlePrint = useReactToPrint({
     content: () => componentRef.current,
@@ -176,6 +205,16 @@ const Invoice = () => {
     setcustomerSuggestions([]);
   };
 
+  const handleSalesOrderClick = (salesOrderRef) => {
+    setFormData({
+      ...formData,
+      salesOrderNumber: salesOrderRef,
+    });
+    setSalesOrderSuggestions([]);
+    console.log(salesOrderRef);
+    
+    fetchSalesOrderDetails(salesOrderRef);
+  };
 
   const handleItemChange = (e, index) => {
     const { name, value } = e.target;
@@ -307,6 +346,31 @@ const Invoice = () => {
                   placeholder="Enter Sales Order"
                   required
                 />
+                {loadingSalesOrderSuggestions && (
+                  <span className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-gray-400">
+                    Loading...
+                  </span>
+                )}
+                {salesOrderSuggestions.length > 0 && (
+                  <ul className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                    {salesOrderSuggestions.map((order) => (
+                      <li
+                        key={order._id}
+                        className="px-3 py-2 cursor-pointer hover:bg-gray-100"
+                        onClick={() => handleSalesOrderClick(order.salesOrderRef)}
+                      >
+                        {order.salesOrderRef}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {salesOrderSuggestions.length === 0 && formData.salesOrderNumber.trim() !== "" && (
+                  <div className="absolute z-10 left-0 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                    <div className="px-3 py-2 text-gray-700">
+                      No suggestions found
+                    </div>
+                  </div>
+                )}
                 <Link to="/salesorder">
                   <FiPlus className="absolute right-0 top-0 bottom-0 mt-2 mr-4 text-black" />
                 </Link>

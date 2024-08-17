@@ -1,4 +1,4 @@
-import React, { useState , useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import Nav from "../Nav";
 import { BsQrCodeScan } from "react-icons/bs";
 import { ToastContainer, toast } from 'react-toastify';
@@ -18,10 +18,8 @@ function AddItemForm() {
     image: null,
   });
 
-
   const [showScanner, setShowScanner] = useState(false);
   const [units, setUnits] = useState([]);
-
 
   useEffect(() => {
     const fetchUnits = async () => {
@@ -31,7 +29,7 @@ function AddItemForm() {
           throw new Error('Failed to fetch units');
         }
         const data = await response.json();
-        setUnits(data.units);
+        setUnits(data.units || []);
       } catch (error) {
         console.error('Error fetching units:', error.message);
       }
@@ -39,7 +37,6 @@ function AddItemForm() {
     
     fetchUnits();
   }, []);
-
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -57,13 +54,12 @@ function AddItemForm() {
   };
 
   const handleScan = (data) => {
-
     if (data) {
       setFormData({
         ...formData,
         sku: data.text
       });
-      setShowScanner(false); // Close scanner after successful scan
+      setShowScanner(false);
       toast.success('QR code scanned successfully');
     }
   };
@@ -86,7 +82,6 @@ function AddItemForm() {
       if (!response.ok) {
         throw new Error('Failed to add item');
       }
-      // Reset form after successful submission
       setFormData({
         itemType: "",
         itemName: "",
@@ -98,7 +93,7 @@ function AddItemForm() {
         category: "",
         image: null,
       });
-      toast.success('Item added successfully'); // Show toast notification
+      toast.success('Item added successfully');
     } catch (error) {
       console.error('Error adding item:', error);
       toast.error('Failed to add item. Please try again later.');
@@ -234,7 +229,6 @@ function AddItemForm() {
                 />
               </div>
 
-
               <div className="flex-1">
                 <label htmlFor="unit" className="block text-lg">Unit</label>
                 <select
@@ -244,16 +238,15 @@ function AddItemForm() {
                   value={formData.unit}
                   onChange={handleChange}
                 >
-                  <option value="kg">Kilograms (kg)</option>
-                  <option value="g">Grams (g)</option>
-                  <option value="bundles of 10">Bundles of 10</option>
-                  <option value="bundles of 2">Bundles of 2</option>
-                  <option value="bundles of 5">Bundles of 5</option>
-                  <option value="Single Unit">Single</option>
+                  <option value="" disabled>Select Unit</option>
+                  {units.map((unit, index) => (
+                    <option key={index} value={unit}>
+                      {unit}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
-
 
             <div>
               <label htmlFor="sellingPrice" className="block text-lg">Selling Price*</label>
@@ -275,7 +268,7 @@ function AddItemForm() {
                 type="number"
                 id="stock"
                 name="stock"
-                placeholder="Stock"
+                placeholder="Available Stock"
                 className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
                 value={formData.stock}
                 onChange={handleChange}
@@ -284,24 +277,26 @@ function AddItemForm() {
             </div>
 
             <div>
-              <label htmlFor="category" className="block text-lg">Category*</label>
-              <select
+              <label htmlFor="category" className="block text-lg">Category</label>
+              <input
+                type="text"
                 id="category"
                 name="category"
+                placeholder="Category"
                 className="w-full border-b-2 border-sky-300 focus:border-blue-500 p-2 focus:outline-none"
                 value={formData.category}
                 onChange={handleChange}
-                required
-              >
-                <option value="" disabled>Select Category</option>
-                <option value="Perfumes">Perfumes</option>
-                <option value="Soaps">Soaps</option>
-                <option value="Beauty Products">Beauty Products</option>
-                <option value="Creams">Creams</option>
-              </select>
+              />
             </div>
 
-            <button type="submit" className="text-center w-full bg-blue-500 hover:bg-blue-700 p-2 text-white rounded-sm transition ease-in-out duration-300">Add Item</button>
+            <div className="mt-6">
+              <button
+                type="submit"
+                className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600"
+              >
+                Add Item
+              </button>
+            </div>
           </div>
         </form>
       </div>
