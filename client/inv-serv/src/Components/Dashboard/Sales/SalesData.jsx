@@ -1,14 +1,30 @@
 import React, { useEffect, useState, useRef } from 'react';
 import Nav from '../Nav';
 import LoadingBar from 'react-top-loading-bar';
-import { FiFilter, FiSearch } from 'react-icons/fi';
-import { Link } from 'react-router-dom';
+import {
+  TextField,
+  Box,
+  Button,
+  IconButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Typography,
+} from '@mui/material';
+import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
+import { FiSearch } from 'react-icons/fi';
+import { useNavigate } from 'react-router-dom';
 
 const SalesData = () => {
   const [salesData, setSalesData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const loadingBarRef = useRef(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchSalesData = async () => {
@@ -19,12 +35,12 @@ const SalesData = () => {
           throw new Error('Network response was not ok');
         }
         const data = await response.json();
-        console.log('Sales data:', data);
-        setSalesData(data.map((sale) => ({
-          ...sale,
-          // Add formattedDate field to each sale object
-          formattedDate: formatDate(sale.salesOrderDate)
-        })));
+        setSalesData(
+          data.map((sale) => ({
+            ...sale,
+            formattedDate: formatDate(sale.salesOrderDate),
+          }))
+        );
         setLoading(false);
         loadingBarRef.current.complete();
       } catch (error) {
@@ -49,6 +65,10 @@ const SalesData = () => {
     return `${day}-${month}-${year}`;
   };
 
+  const handleBack = () => {
+    navigate(-1); // Navigate back to the previous page
+  };
+
   const filteredSalesData = salesData.filter((sale) =>
     sale.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     sale.salesOrderRef.toLowerCase().includes(searchTerm.toLowerCase())
@@ -57,47 +77,92 @@ const SalesData = () => {
   return (
     <>
       <Nav />
-      <div className='min-h-screen bg-slate-300'>
-        <LoadingBar color="#f11946" ref={loadingBarRef} />
-        <div className="max-w-4xl mx-auto p-8">
-          <div className="flex justify-center items-center mb-4">
-            <div className="relative w-full md:w-64">
-              <input
-                type="text"
+      <LoadingBar color="#f11946" ref={loadingBarRef} />
+      <div className="p-8 bg-white min-h-screen">
+        <Box bgcolor="background.default" minHeight="100vh">
+          <div className="flex justify-between items-center mb-4">
+            <Button
+              variant="outlined"
+              startIcon={<ArrowBackIcon />}
+              onClick={handleBack}
+              sx={{
+                display: { xs: 'flex', sm: 'flex' },
+                justifyContent: 'flex-start',
+                alignItems: 'center',
+              }}
+            >
+              <Typography
+                variant="button"
+                sx={{ display: { xs: 'none', sm: 'inline-block' } }}
+              >
+                Back
+              </Typography>
+            </Button>
+            <Typography
+              variant="h4"
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+              gutterBottom
+            >
+              Sales Data
+            </Typography>
+          </div>
+          <div className="flex flex-col md:flex-row md:items-center justify-center mb-4">
+            <div className="flex items-center justify-center mb-4 md:mb-0">
+              <TextField
+                variant="outlined"
                 placeholder="Search"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 pl-10"
                 value={searchTerm}
                 onChange={handleSearchChange}
+                size="small"
+                sx={{ marginRight: 2 }}
+                InputProps={{
+                  endAdornment: (
+                    <IconButton>
+                      <FiSearch />
+                    </IconButton>
+                  ),
+                }}
               />
-              <FiSearch className="absolute top-3 left-3 text-gray-400" />
             </div>
-            <FiFilter className="ml-4 text-gray-600 text-xl cursor-pointer" />
           </div>
-          <h1 className="text-3xl mb-4 font-mono text-center">Sales Data</h1>
           {loading ? (
-            <p className="text-center">Loading sales data...</p>
+            <Typography align="center">Loading sales data...</Typography>
           ) : (
-            <div>
-              {filteredSalesData.map((sale) => (
-                <div key={sale._id} className="bg-white shadow-md rounded-lg p-4 mb-4 relative">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <h2 className="text-xl font-semibold">{sale.customerName}</h2>
-                      <p className="text-gray-600">Sales Order Ref: {sale.salesOrderRef}</p>
-                      <p className="text-gray-600">Sales Order Date: {sale.formattedDate}</p> {/* Display formatted date */}
-                    </div>
-                    <Link to={`/salesdetail/${sale._id}`} className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                      View Details
-                    </Link>
-                  </div>
-                </div>
-              ))}
-              {filteredSalesData.length === 0 && (
-                <p className="text-center mt-4">No matching sales data found.</p>
-              )}
-            </div>
+            <TableContainer component={Paper}>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Sr. No</TableCell>
+                    <TableCell>Customer Name</TableCell>
+                    <TableCell>Sales Order Ref</TableCell>
+                    <TableCell>Sales Order Date</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {filteredSalesData.map((sale, index) => (
+                    <TableRow
+                      key={sale._id}
+                      sx={{
+                        cursor: 'pointer',
+                        '&:hover': { backgroundColor: 'gray.100' },
+                      }}
+                      onClick={() =>
+                        navigate(`/salesdetail/${sale._id}`)
+                      } // Redirect to details page
+                    >
+                      <TableCell>{index + 1}</TableCell>
+                      <TableCell>{sale.customerName}</TableCell>
+                      <TableCell>{sale.salesOrderRef}</TableCell>
+                      <TableCell>{sale.formattedDate}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
           )}
-        </div>
+        </Box>
       </div>
     </>
   );
