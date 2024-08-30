@@ -6,6 +6,8 @@ import { AiOutlinePlus } from 'react-icons/ai';
 import { RiDeleteBin6Fill } from "react-icons/ri";
 
 const Settings = () => {
+  const [activeSection, setActiveSection] = useState('paymentTerms'); // State for active section
+
   const [additionalFields, setAdditionalFields] = useState([]);   // Payment terms
   const [existingFields, setExistingFields] = useState([]);
 
@@ -15,10 +17,10 @@ const Settings = () => {
   const [existingUnits, setExistingUnits] = useState([]);   //Units information
   const [additionalUnits, setAdditionalUnits] = useState([]);
 
-
   useEffect(() => {
     fetchExistingSettings();
     fetchExistingUnits();
+    fetchExistingDeliveryMethods();
   }, []);
 
   const fetchExistingSettings = async () => {
@@ -34,11 +36,6 @@ const Settings = () => {
     }
   };
 
-  //Fetch existing delivery methods from db
-  useEffect(() => {
-    fetchExistingDeliveryMethods();
-  }, []);
-  
   const fetchExistingDeliveryMethods = async () => {
     try {
       const response = await fetch('http://localhost:5000/api/delivery-methods');
@@ -51,8 +48,7 @@ const Settings = () => {
       console.error('Error fetching existing delivery methods:', error.message);
     }
   };
-  
-  //Fetch units information
+
   const fetchExistingUnits = async () => {
     try {
       const response = await fetch('http://localhost:5000/api/units');
@@ -66,8 +62,7 @@ const Settings = () => {
     }
   };
 
-
-  //For Payment terms
+  // Payment Terms Handlers
   const handleAddField = () => {
     setAdditionalFields([...additionalFields, '']);
   };
@@ -92,33 +87,51 @@ const Settings = () => {
       if (!response.ok) {
         throw new Error('Failed to delete existing field');
       }
-      console.log('Existing field deleted successfully');
       toast.success('Existing field deleted successfully');
-      // Fetch updated existing settings after deletion
-      fetchExistingSettings();
+      fetchExistingSettings(); // Refresh the list
     } catch (error) {
       console.error('Error deleting existing field:', error.message);
     }
   };
-  
 
-  //For delivery methods
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('http://localhost:5000/api/settings', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ additionalFields: existingFields.concat(additionalFields) }),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to save settings');
+      }
+      toast.success('Settings saved successfully');
+      setAdditionalFields([]);
+      fetchExistingSettings();
+    } catch (error) {
+      console.error('Error saving settings:', error.message);
+    }
+  };
+
+  // Delivery Methods Handlers
   const handleAddDeliveryMethod = () => {
     setAdditionalDeliveryMethods([...additionalDeliveryMethods, '']);
   };
-  
+
   const handleDeliveryMethodInputChange = (index, value) => {
     const updatedMethods = [...additionalDeliveryMethods];
     updatedMethods[index] = value;
     setAdditionalDeliveryMethods(updatedMethods);
   };
-  
+
   const handleDeleteDeliveryMethod = (index) => {
     const updatedMethods = [...additionalDeliveryMethods];
     updatedMethods.splice(index, 1);
     setAdditionalDeliveryMethods(updatedMethods);
   };
-  
+
   const handleDeleteExistingDeliveryMethod = async (index) => {
     try {
       const response = await fetch(`http://localhost:5000/api/delivery-methods/delete/${index}`, {
@@ -127,7 +140,6 @@ const Settings = () => {
       if (!response.ok) {
         throw new Error('Failed to delete delivery method');
       }
-      console.log('Delivery method deleted successfully');
       toast.success('Delivery method deleted successfully');
       fetchExistingDeliveryMethods(); // Refresh the list
     } catch (error) {
@@ -135,9 +147,28 @@ const Settings = () => {
     }
   };
 
+  const handleDeliverySubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('http://localhost:5000/api/delivery-methods', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ deliveryMethods: existingDeliveryMethods.concat(additionalDeliveryMethods) }),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to save delivery methods');
+      }
+      toast.success('Delivery methods saved successfully');
+      setAdditionalDeliveryMethods([]);
+      fetchExistingDeliveryMethods();
+    } catch (error) {
+      console.error('Error saving delivery methods:', error.message);
+    }
+  };
 
-  // For units 
-
+  // Units Handlers
   const handleAddUnit = () => {
     setAdditionalUnits([...additionalUnits, '']);
   };
@@ -162,65 +193,12 @@ const Settings = () => {
       if (!response.ok) {
         throw new Error('Failed to delete unit');
       }
-      console.log('Unit deleted successfully');
       toast.success('Unit deleted successfully');
       fetchExistingUnits(); // Refresh the list
     } catch (error) {
       console.error('Error deleting unit:', error.message);
     }
   };
-
-
-
-  //Form submission for payment terms
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const response = await fetch('http://localhost:5000/api/settings', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ additionalFields: existingFields.concat(additionalFields) }),
-      });
-      if (!response.ok) {
-        throw new Error('Failed to save settings');
-      }
-      console.log('Settings saved successfully');
-      toast.success('Settings saved successfully');
-      setAdditionalFields([]);
-      fetchExistingSettings();
-    } catch (error) {
-      console.error('Error saving settings:', error.message);
-    }
-  };
-
-
-  //Form submission for delivery methods
-  const handleDeliverySubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const response = await fetch('http://localhost:5000/api/delivery-methods', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ deliveryMethods: existingDeliveryMethods.concat(additionalDeliveryMethods) }),
-      });
-      if (!response.ok) {
-        throw new Error('Failed to save delivery methods');
-      }
-      console.log('Delivery methods saved successfully');
-      toast.success('Delivery methods saved successfully');
-      setAdditionalDeliveryMethods([]);
-      fetchExistingDeliveryMethods();
-    } catch (error) {
-      console.error('Error saving delivery methods:', error.message);
-    }
-  };
-
-
-  //Form submission for Unit submit
 
   const handleUnitsSubmit = async (e) => {
     e.preventDefault();
@@ -235,7 +213,6 @@ const Settings = () => {
       if (!response.ok) {
         throw new Error('Failed to save units');
       }
-      console.log('Units saved successfully');
       toast.success('Units saved successfully');
       setAdditionalUnits([]);
       fetchExistingUnits();
@@ -244,229 +221,214 @@ const Settings = () => {
     }
   };
 
-
   return (
     <>
       <Nav />
       <ToastContainer />
       <div className="bg-slate-300 min-h-screen">
-        <div className="text-center text-3xl font-serif py-8">Settings Configuration</div>
-        <div className="mx-auto max-w-2xl bg-white p-8 rounded-lg shadow-md">
-          <form onSubmit={handleSubmit}>
-            <h1 className='font-bold text-center text-xl'>Payment Terms</h1>
-            <br />
-            {existingFields.map((field, index) => (
-              <div key={index} className="mb-4 flex items-center">
-                <label htmlFor={`existingField-${index}`} className="block text-gray-700 font-bold mb-2">
-                  Existing Option {index + 1}
-                </label>
-                <input
-                  type="text"
-                  id={`existingField-${index}`}
-                  name={`existingField-${index}`}
-                  value={field}
-                  readOnly
-                  className="border p-2 rounded w-full ml-4 bg-gray-100"
-                  disabled
-                />
-                <button
-                  type="button"
-                  onClick={() => handleDeleteExistingField(index)}
-                  className="ml-2 bg-red-500 text-white px-3 py-2 rounded-md hover:bg-red-600 focus:outline-none"
-                >
-                  <RiDeleteBin6Fill />
-                </button>
-              </div>
-            ))}
-            {additionalFields.map((field, index) => (
-              <div key={index + existingFields.length} className="mb-4 flex items-center">
-                <label htmlFor={`additionalField-${index}`} className="block text-gray-700 font-bold mb-2">
-                  Additional Option {index + 1}
-                </label>
-                <input
-                  type="text"
-                  id={`additionalField-${index}`}
-                  name={`additionalField-${index}`}
-                  value={field}
-                  onChange={(e) => handleAdditionalInputChange(index, e.target.value)}
-                  className="border p-2 rounded w-full ml-4"
-                  placeholder="Enter additional field"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleDeleteField(index)}
-                  className="ml-2 bg-red-500 text-white px-3 py-2 rounded-md hover:bg-red-600 focus:outline-none"
-                >
-                  <RiDeleteBin6Fill />
-                </button>
-              </div>
-            ))}
-            <div className="text-center mb-4">
-              <button
-                type="button"
-                onClick={handleAddField}
-                className="flex items-center bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600 focus:outline-none"
-              >
-                <AiOutlinePlus className="text-xl" />
-              </button>
-            </div>
-            <div className="text-center">
-              <button
-                type="submit"
-                className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 focus:outline-none"
-              >
-                Save
-              </button>
-            </div>
-          </form>
+        {/* Navbar type rectangle container */}
+        <div className="bg-slate-300 text-white flex justify-center gap-10 py-4">
+          <button
+            onClick={() => setActiveSection('paymentTerms')}
+            className={`px-4 py-2 rounded ${activeSection === 'paymentTerms' ? 'bg-blue-600' : 'bg-gray-600'} focus:outline-none`}
+          >
+            Payment Terms
+          </button>
+          <button
+            onClick={() => setActiveSection('deliveryMethod')}
+            className={`px-4 py-2 rounded ${activeSection === 'deliveryMethod' ? 'bg-blue-600' : 'bg-gray-600'} focus:outline-none`}
+          >
+            Delivery Method
+          </button>
+          <button
+            onClick={() => setActiveSection('units')}
+            className={`px-4 py-2 rounded ${activeSection === 'units' ? 'bg-blue-600' : 'bg-gray-600'} focus:outline-none`}
+          >
+            Units
+          </button>
         </div>
-        <br />    
 
-        {/* Second function component */}
-        <div className="mx-auto max-w-2xl bg-white p-8 rounded-lg shadow-md">
-          <form onSubmit={handleDeliverySubmit}>
-            <h1 className='font-bold text-center text-xl'>Delivery Method</h1>
-            <br />
-            {existingDeliveryMethods.map((method, index) => (
-              <div key={index} className="mb-4 flex items-center">
-                <label htmlFor={`existingMethod-${index}`} className="block text-gray-700 font-bold mb-2">
-                  Existing Option {index + 1}
-                </label>
-                <input
-                  type="text"
-                  id={`existingMethod-${index}`}
-                  name={`existingMethod-${index}`}
-                  value={method}
-                  readOnly
-                  className="border p-2 rounded w-full ml-4 bg-gray-100"
-                  disabled
-                />
-                <button
-                  type="button"
-                  onClick={() => handleDeleteExistingDeliveryMethod(index)}
-                  className="ml-2 bg-red-500 text-white px-3 py-2 rounded-md hover:bg-red-600 focus:outline-none"
-                >
-                  <RiDeleteBin6Fill />
-                </button>
-              </div>
-            ))}
-            {additionalDeliveryMethods.map((method, index) => (
-              <div key={index + existingDeliveryMethods.length} className="mb-4 flex items-center">
-                <label htmlFor={`additionalMethod-${index}`} className="block text-gray-700 font-bold mb-2">
-                  Additional Option {index + 1}
-                </label>
-                <input
-                  type="text"
-                  id={`additionalMethod-${index}`}
-                  name={`additionalMethod-${index}`}
-                  value={method}
-                  onChange={(e) => handleDeliveryMethodInputChange(index, e.target.value)}
-                  className="border p-2 rounded w-full ml-4"
-                  placeholder="Enter additional field"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleDeleteDeliveryMethod(index)}
-                  className="ml-2 bg-red-500 text-white px-3 py-2 rounded-md hover:bg-red-600 focus:outline-none"
-                >
-                  <RiDeleteBin6Fill />
-                </button>
-              </div>
-            ))}
-            <div className="text-center mb-4">
-              <button
-                type="button"
-                onClick={handleAddDeliveryMethod}
-                className="flex items-center bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600 focus:outline-none"
-              >
-                <AiOutlinePlus className="text-xl" />
-              </button>
-            </div>
-            <div className="text-center">
-              <button
-                type="submit"
-                className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 focus:outline-none"
-              >
-                Save
-              </button>
-            </div>
-          </form>
-        </div><br />
+        {/* Conditional rendering based on active section */}
+        {activeSection === 'paymentTerms' && (
+          <div className="mx-auto max-w-2xl bg-white p-8 rounded-lg shadow-md">
+            <form onSubmit={handleSubmit}>
+              <h1 className='font-bold text-center text-xl'>Payment Terms</h1>
+              <br />
+              {existingFields.map((field, index) => (
+                <div key={index} className="mb-4 flex items-center">
+                  <label htmlFor={`existingField_${index}`} className="mr-2 text-gray-700">Existing Field:</label>
+                  <input
+                    type="text"
+                    id={`existingField_${index}`}
+                    value={field}
+                    disabled
+                    className="flex-grow border border-gray-300 p-2 rounded-md"
+                  />
+                  <RiDeleteBin6Fill
+                    onClick={() => handleDeleteExistingField(index)}
+                    className="cursor-pointer text-red-500 ml-2"
+                  />
+                </div>
+              ))}
 
-        {/* Third Component */}
-        <div className="mx-auto max-w-2xl bg-white p-8 rounded-lg shadow-md">
-          <form onSubmit={handleUnitsSubmit}>
-            <h1 className='font-bold text-center text-xl'>Payment Terms</h1>
-            <br />
-            {existingUnits.map((unit, index) => (
-              <div key={index} className="mb-4 flex items-center">
-                <label htmlFor={`existingUnit-${index}`} className="block text-gray-700 font-bold mb-2">
-                  Existing Option {index + 1}
-                </label>
-                <input
-                  type="text"
-                  id={`existingUnit-${index}`}
-                  name={`existingUnit-${index}`}
-                  value={unit}
-                  readOnly
-                  className="border p-2 rounded w-full ml-4 bg-gray-100"
-                  disabled
-                />
+              {additionalFields.map((field, index) => (
+                <div key={index} className="mb-4 flex items-center">
+                  <label htmlFor={`additionalField_${index}`} className="mr-2 text-gray-700">New Field:</label>
+                  <input
+                    type="text"
+                    id={`additionalField_${index}`}
+                    value={field}
+                    onChange={(e) => handleAdditionalInputChange(index, e.target.value)}
+                    className="flex-grow border border-gray-300 p-2 rounded-md"
+                  />
+                  <RiDeleteBin6Fill
+                    onClick={() => handleDeleteField(index)}
+                    className="cursor-pointer text-red-500 ml-2"
+                  />
+                </div>
+              ))}
+              <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={() => handleDeleteExistingUnit(index)}
-                  className="ml-2 bg-red-500 text-white px-3 py-2 rounded-md hover:bg-red-600 focus:outline-none"
+                  onClick={handleAddField}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none"
                 >
-                  <RiDeleteBin6Fill />
+                  Add Field <AiOutlinePlus />
                 </button>
               </div>
-            ))}
-            {additionalUnits.map((unit, index) => (
-              <div key={index + existingUnits.length} className="mb-4 flex items-center">
-                <label htmlFor={`additionalUnit-${index}`} className="block text-gray-700 font-bold mb-2">
-                  Additional Unit  {index + 1}
-                </label>
-                <input
-                  type="text"
-                  id={`additionalUnit-${index}`}
-                  name={`additionalUnit-${index}`}
-                  value={unit}
-                  onChange={(e) => handleUnitInputChange(index, e.target.value)}
-                  className="border p-2 rounded w-full ml-4"
-                  placeholder="Enter additional unit"
-                />
+              <br />
+              <div className='flex justify-center'>
+                <button
+                  type="submit"
+                  className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none"
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {activeSection === 'deliveryMethod' && (
+          <div className="mx-auto max-w-2xl bg-white p-8 rounded-lg shadow-md">
+            <form onSubmit={handleDeliverySubmit}>
+              <h1 className='font-bold text-center text-xl'>Delivery Methods</h1>
+              <br />
+              {existingDeliveryMethods.map((method, index) => (
+                <div key={index} className="mb-4 flex items-center">
+                  <label htmlFor={`existingMethod_${index}`} className="mr-2 text-gray-700">Existing Method:</label>
+                  <input
+                    type="text"
+                    id={`existingMethod_${index}`}
+                    value={method}
+                    disabled
+                    className="flex-grow border border-gray-300 p-2 rounded-md"
+                  />
+                  <RiDeleteBin6Fill
+                    onClick={() => handleDeleteExistingDeliveryMethod(index)}
+                    className="cursor-pointer text-red-500 ml-2"
+                  />
+                </div>
+              ))}
+
+              {additionalDeliveryMethods.map((method, index) => (
+                <div key={index} className="mb-4 flex items-center">
+                  <label htmlFor={`additionalMethod_${index}`} className="mr-2 text-gray-700">New Method:</label>
+                  <input
+                    type="text"
+                    id={`additionalMethod_${index}`}
+                    value={method}
+                    onChange={(e) => handleDeliveryMethodInputChange(index, e.target.value)}
+                    className="flex-grow border border-gray-300 p-2 rounded-md"
+                  />
+                  <RiDeleteBin6Fill
+                    onClick={() => handleDeleteDeliveryMethod(index)}
+                    className="cursor-pointer text-red-500 ml-2"
+                  />
+                </div>
+              ))}
+              <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={() => handleDeleteUnit(index)}
-                  className="ml-2 bg-red-500 text-white px-3 py-2 rounded-md hover:bg-red-600 focus:outline-none"
+                  onClick={handleAddDeliveryMethod}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none"
                 >
-                  <RiDeleteBin6Fill />
+                  Add Method <AiOutlinePlus />
                 </button>
               </div>
-            ))}
-            <div className="text-center mb-4">
-              <button
-                type="button"
-                onClick={handleAddUnit}
-                className="flex items-center bg-blue-500 text-white p-2 rounded-md hover:bg-blue-600 focus:outline-none"
-              >
-                <AiOutlinePlus className="text-xl" />
-              </button>
-            </div>
-            <div className="text-center">
-              <button
-                type="submit"
-                className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 focus:outline-none"
-              >
-                Save
-              </button>
-            </div>
-          </form>
-        </div>
-        </div><br />
-        
-      {/* </div> */}
-      {/* </div> */}
+              <br />
+              <div className='flex justify-center'>
+                <button
+                  type="submit"
+                  className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none"
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {activeSection === 'units' && (
+          <div className="mx-auto max-w-2xl bg-white p-8 rounded-lg shadow-md">
+            <form onSubmit={handleUnitsSubmit}>
+              <h1 className='font-bold text-center text-xl'>Units</h1>
+              <br />
+              {existingUnits.map((unit, index) => (
+                <div key={index} className="mb-4 flex items-center">
+                  <label htmlFor={`existingUnit_${index}`} className="mr-2 text-gray-700">Existing Unit:</label>
+                  <input
+                    type="text"
+                    id={`existingUnit_${index}`}
+                    value={unit}
+                    disabled
+                    className="flex-grow border border-gray-300 p-2 rounded-md"
+                  />
+                  <RiDeleteBin6Fill
+                    onClick={() => handleDeleteExistingUnit(index)}
+                    className="cursor-pointer text-red-500 ml-2"
+                  />
+                </div>
+              ))}
+
+              {additionalUnits.map((unit, index) => (
+                <div key={index} className="mb-4 flex items-center">
+                  <label htmlFor={`additionalUnit_${index}`} className="mr-2 text-gray-700">New Unit:</label>
+                  <input
+                    type="text"
+                    id={`additionalUnit_${index}`}
+                    value={unit}
+                    onChange={(e) => handleUnitInputChange(index, e.target.value)}
+                    className="flex-grow border border-gray-300 p-2 rounded-md"
+                  />
+                  <RiDeleteBin6Fill
+                    onClick={() => handleDeleteUnit(index)}
+                    className="cursor-pointer text-red-500 ml-2"
+                  />
+                </div>
+              ))}
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleAddUnit}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none"
+                >
+                  Add Unit <AiOutlinePlus />
+                </button>
+              </div>
+              <br />
+              <div className='flex justify-center'>
+                <button
+                  type="submit"
+                  className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none"
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
     </>
   );
 };
