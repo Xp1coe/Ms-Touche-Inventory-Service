@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const {createCustomer,getCustomer,getCustomerById,getCustomerDetailsInSalesOrder,editCustomerDetailsByID,deletingCustomerDetailsById} = require('../Controllers/customerController');
+const {createCustomer,getCustomer,getCustomerById,getCustomerDetailsInSalesOrder,editCustomerDetailsByID,deletingCustomerDetailsById} = require('../Controllers/CustomerController');
 
 router.route("/api/customers/").post(createCustomer);
 router.route("/api/customers").get(getCustomer);

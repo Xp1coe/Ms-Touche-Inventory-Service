@@ -1,5 +1,17 @@
 {
-  "dependencies": {
-    "dotenv": "^16.4.5"
+  "name": "ms-touche-inventory-service",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "setup": "npm ci && npm --prefix server ci && npm --prefix client ci",
+    "start": "concurrently --kill-others --names api,client \"npm --prefix server start\" \"npm --prefix client start\"",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix client test -- --watchAll=false",
+    "dev": "npm start"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { addSalesData, getSalesOrders, getSalesOrdersById, getSalesOrderIdByRef,getSalesOrderDetailsById} = require('../Controllers/SalesController');
-const { getCustomerDetailsInSalesOrder } = require('../Controllers/customerController');
+const { getCustomerDetailsInSalesOrder } = require('../Controllers/CustomerController');
 
 // Routes for sales orders
 router.route("/api/sales").post(addSalesData).get(getSalesOrders);
