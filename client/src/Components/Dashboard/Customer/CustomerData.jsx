@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { FiSearch } from 'react-icons/fi';
-import Nav from '../Nav';
-import { useNavigate } from 'react-router';
-import LoadingBar from 'react-top-loading-bar';
+import React, { useState, useEffect, useRef } from "react";
+import { FiSearch } from "react-icons/fi";
+import Nav from "../Nav";
+import { useNavigate } from "react-router";
+import LoadingBar from "react-top-loading-bar";
 import {
   TextField,
   Box,
@@ -19,9 +19,12 @@ import {
   Paper,
   Typography,
 } from "@mui/material";
-import { FilterList as FilterListIcon, ArrowBack as ArrowBackIcon } from "@mui/icons-material";
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import {
+  FilterList as FilterListIcon,
+  ArrowBack as ArrowBackIcon,
+} from "@mui/icons-material";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { MdOutlineLibraryAdd } from "react-icons/md";
 
 const CustomerData = () => {
@@ -74,7 +77,7 @@ const CustomerData = () => {
     setSelectedFilters((prevFilters) =>
       prevFilters.includes(type)
         ? prevFilters.filter((filter) => filter !== type)
-        : [...prevFilters, type]
+        : [...prevFilters, type],
     );
   };
 
@@ -83,7 +86,7 @@ const CustomerData = () => {
   };
 
   const handleAddItem = () => {
-    navigate('/customer'); // Navigate to the Add Customer page
+    navigate("/customer"); // Navigate to the Add Customer page
   };
 
   const handleRowClick = (customerId) => {
@@ -116,10 +119,10 @@ const CustomerData = () => {
               onClick={handleBack}
               className="self-start md:self-auto md:mb-0"
               sx={{
-                justifyContent: 'flex-start', // Align icon and text to the start
-                padding: '8px', // Adjust padding
-                minWidth: 'auto', // Remove min-width constraint
-                display: 'flex',
+                justifyContent: "flex-start", // Align icon and text to the start
+                padding: "8px", // Adjust padding
+                minWidth: "auto", // Remove min-width constraint
+                display: "flex",
               }}
             >
               <span className="hidden sm:inline">Back</span>
@@ -169,10 +172,7 @@ const CustomerData = () => {
                 PaperProps={{ sx: { width: 200 } }}
               >
                 {["Business", "Individual"].map((type) => (
-                  <MenuItem
-                    key={type}
-                    onClick={() => handleFilterChange(type)}
-                  >
+                  <MenuItem key={type} onClick={() => handleFilterChange(type)}>
                     <input
                       type="checkbox"
                       checked={selectedFilters.includes(type)}

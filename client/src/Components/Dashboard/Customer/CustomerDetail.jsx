@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router'; // Import useNavigate
-import Nav from '../Nav';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router"; // Import useNavigate
+import Nav from "../Nav";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const CustomerDetail = () => {
   const { _id } = useParams();
@@ -16,9 +16,11 @@ const CustomerDetail = () => {
   useEffect(() => {
     const fetchCustomerDetail = async (_id) => {
       try {
-        const response = await fetch(`http://localhost:5000/api/customers/${_id}`);
+        const response = await fetch(
+          `http://localhost:5000/api/customers/${_id}`,
+        );
         if (!response.ok) {
-          throw new Error('Customer not found');
+          throw new Error("Customer not found");
         }
         const data = await response.json();
         setCustomer(data);
@@ -47,41 +49,49 @@ const CustomerDetail = () => {
 
   const handleSaveClick = async () => {
     try {
-      const response = await fetch(`http://localhost:5000/api/customers/${_id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await fetch(
+        `http://localhost:5000/api/customers/${_id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(formData),
         },
-        body: JSON.stringify(formData),
-      });
+      );
       if (!response.ok) {
         const errorResponse = await response.json();
-        throw new Error(`Failed to update customer: ${response.status} ${errorResponse.message}`);
+        throw new Error(
+          `Failed to update customer: ${response.status} ${errorResponse.message}`,
+        );
       }
       const updatedCustomer = await response.json();
       setCustomer(updatedCustomer);
       setIsEditing(false);
-      toast.success('Customer information updated successfully!');
+      toast.success("Customer information updated successfully!");
     } catch (error) {
       setError(error.message);
-      toast.error('Failed to update customer information.');
+      toast.error("Failed to update customer information.");
     }
   };
 
   const handleDeleteClick = async () => {
     try {
-      const response = await fetch(`http://localhost:5000/api/customers/${_id}`, {
-        method: 'DELETE',
-      });
+      const response = await fetch(
+        `http://localhost:5000/api/customers/${_id}`,
+        {
+          method: "DELETE",
+        },
+      );
       if (!response.ok) {
-        throw new Error('Failed to delete customer');
+        throw new Error("Failed to delete customer");
       }
-      toast.success('Customer deleted successfully!');
+      toast.success("Customer deleted successfully!");
       // Redirect to Customer Data page after deletion
-      navigate('/customerdata');
+      navigate("/customerdata");
     } catch (error) {
       setError(error.message);
-      toast.error('Failed to delete customer.');
+      toast.error("Failed to delete customer.");
     }
   };
 
@@ -104,9 +114,11 @@ const CustomerDetail = () => {
             {isEditing ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Object.keys(formData).map((key) =>
-                  key !== '_id' && key !== '__v' ? (
+                  key !== "_id" && key !== "__v" ? (
                     <div key={key}>
-                      <p className="font-semibold">{key.replace(/([A-Z0-9])/g, ' $1').toUpperCase()}:</p>
+                      <p className="font-semibold">
+                        {key.replace(/([A-Z0-9])/g, " $1").toUpperCase()}:
+                      </p>
                       <input
                         type="text"
                         name={key}
@@ -115,7 +127,7 @@ const CustomerDetail = () => {
                         className="border p-2 rounded w-full"
                       />
                     </div>
-                  ) : null
+                  ) : null,
                 )}
                 <div className="mt-6 flex justify-center md:col-span-2">
                   <button
@@ -129,12 +141,14 @@ const CustomerDetail = () => {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Object.keys(formData).map((key) =>
-                  key !== '_id' && key !== '__v' ? (
+                  key !== "_id" && key !== "__v" ? (
                     <div key={key}>
-                      <p className="font-semibold">{key.replace(/([A-Z0-9])/g, ' $1').toUpperCase()}:</p>
+                      <p className="font-semibold">
+                        {key.replace(/([A-Z0-9])/g, " $1").toUpperCase()}:
+                      </p>
                       <p>{formData[key]}</p>
                     </div>
-                  ) : null
+                  ) : null,
                 )}
                 <div className="mt-6 flex justify-center md:col-span-2">
                   <button
